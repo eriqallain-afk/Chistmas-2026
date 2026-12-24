@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>De ma fenêtre à la tienne</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wine:#4b1024;--deep:#360a19;--rose:#6d1c36;--cream:#fff0da;--soft:#eec4bb;--candle:#ffb454;--pine:#1d5c48;--pine2:#2b7a60;--line:#8a3650}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wine);color:var(--cream);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;background:var(--rose);min-height:44px;padding:8px 14px;font-weight:600}
+button:hover:not(:disabled){filter:brightness(1.18)}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--candle);color:#3a1505}
+button.pine{background:var(--pine)}
+button.on{background:var(--cream);color:var(--wine)}
+:focus-visible{outline:3px solid var(--candle);outline-offset:2px}
+input{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--deep)}
+input::placeholder{color:#d09aa0;opacity:1}
+label{display:block;font-weight:600;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grow{flex:1 1 150px}
+.muted{color:var(--soft);font-size:14px}
+
+/* accueil */
+#home{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#home .art{background:#17233f;display:flex}
+#home .art svg{width:100%;height:100%;min-height:260px;display:block}
+#home form{align-self:center;padding:32px clamp(20px,5vw,72px);display:grid;gap:18px;max-width:620px}
+#home h1{font-size:clamp(34px,4.4vw,52px)}
+@media(max-width:800px){#home{grid-template-columns:minmax(0,1fr);grid-template-rows:34vh auto}#home form{padding-block:22px}}
+
+/* application */
+#app{height:100dvh;display:grid;grid-template-columns:minmax(280px,34%) minmax(0,1fr) minmax(270px,320px);grid-template-rows:auto minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--deep)}
+header h1{font-size:21px;margin-right:auto}
+#status{font-size:14px;color:var(--soft)}
+#stage{background:#17233f;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.windows{flex:1;display:grid;grid-template-rows:minmax(170px,1.7fr) minmax(110px,1fr);gap:22px;position:relative;min-height:0}
+.win{position:relative;border:7px solid #f5e3c8;border-radius:90px 90px 6px 6px;background:#e79a45;box-shadow:0 7px 0 -1px #fff;overflow:hidden}
+.win.me{border-radius:60px 60px 6px 6px}
+.win video,.win svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.win.me video{transform:scaleX(-1)}
+.win .name{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 6px;font-weight:700;background:linear-gradient(transparent,#1a0710d9);z-index:2}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.fly{position:absolute;bottom:-10%;font-size:clamp(40px,6vw,68px);animation:fly 3.4s ease-out forwards;white-space:nowrap}
+.say{position:absolute;z-index:1;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-5deg);background:var(--cream);color:var(--wine);font:26px/1.1 "Young Serif",Georgia,serif;padding:10px 18px;border-radius:14px;text-align:center;max-width:90%;animation:say 3s forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1;transform:translate(0,-40px) scale(1.1)}100%{transform:translate(var(--dx),-380px) rotate(var(--r));opacity:0}}
+@keyframes say{0%{opacity:0;scale:.5}12%,80%{opacity:1;scale:1}100%{opacity:0}}
+#rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#rain i{position:absolute;top:-60px;font-style:normal;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--r))}}
+.reacts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.reacts button{padding:4px 9px;background:#2a3a60}
+.reacts .e{font-size:23px;min-width:44px}
+#game{overflow:auto;padding:16px clamp(14px,2vw,28px) 28px}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+#tabs button{flex:none}
+@media(min-width:1001px){#tabs{flex-wrap:wrap}}
+#board{display:grid;gap:16px;max-width:760px;margin:auto}
+#board h2{font-size:32px}
+.card{background:var(--cream);color:var(--wine);border-radius:18px;padding:clamp(20px,4vw,36px);font:clamp(21px,2.3vw,29px)/1.3 "Young Serif",Georgia,serif;text-align:center;min-height:150px;display:grid;place-content:center;gap:10px}
+.card small{font:600 15px Figtree,sans-serif;color:#8a2f4b}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.two button{min-height:84px;font-size:18px}
+.dice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dice div{background:var(--cream);color:var(--wine);border-radius:18px;min-height:110px;display:grid;place-content:center;text-align:center;font:clamp(17px,2vw,24px)/1.2 "Young Serif",Georgia,serif;padding:8px}
+.shake div{animation:shake .5s}
+@keyframes shake{25%{transform:rotate(-9deg)}50%{transform:rotate(8deg) translateY(-10px)}75%{transform:rotate(-5deg)}}
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.gift{aspect-ratio:1;padding:4px;font-size:14px;position:relative;background:linear-gradient(90deg,transparent 43%,var(--candle) 43% 57%,transparent 57%),linear-gradient(transparent 43%,var(--candle) 43% 57%,transparent 57%),var(--pine2);border-radius:8px}
+.gift:nth-child(3n){background-color:#b3304f}.gift:nth-child(4n){background-color:#33508f}
+.gift b{background:var(--deep);border-radius:20px;padding:3px 9px}
+.gift.open{background:var(--deep);color:var(--soft)}
+.c4{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:var(--pine);padding:10px;border-radius:16px;max-width:430px;width:100%;margin:auto}
+.c4 button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--deep)}
+.c4 .p0{background:var(--candle)}.c4 .p1{background:#ff6f91}
+.c4 button:disabled{opacity:1}
+#cv{width:100%;aspect-ratio:3/2;background:var(--cream);border-radius:16px;touch-action:none;display:block}
+.wheel{width:min(100%,360px);margin:auto;position:relative}
+.wheel svg{display:block;width:100%;transition:transform 4s cubic-bezier(.12,.7,.1,1)}
+.wheel::before{content:"";position:absolute;z-index:1;left:50%;top:-6px;margin-left:-13px;border:13px solid transparent;border-top:24px solid var(--cream)}
+.chip{background:var(--deep);border-radius:20px;padding:3px 6px 3px 12px;font-size:14px;display:inline-flex;align-items:center}
+.chip button{min-height:30px;padding:0 8px;background:none}
+
+#side{background:var(--deep);display:flex;flex-direction:column;padding:12px;gap:10px;overflow:hidden}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;min-height:80px}
+.msg{padding:7px 12px;border-radius:14px;max-width:88%;background:var(--rose);align-self:flex-start;overflow-wrap:anywhere}
+.msg.mine{background:var(--pine);align-self:flex-end}
+.msg.info{background:none;color:var(--soft);font-size:14px;align-self:center;text-align:center;padding:0}
+#fmsg button{flex:none}#side .grow{flex:1 1 0;padding-inline:6px}
+#asks{display:flex;flex-direction:column;gap:6px;overflow:auto;flex:1}
+#asks button{text-align:left;font-weight:400}
+#nav{display:none}
+dialog{border:0;border-radius:20px;background:var(--cream);color:var(--wine);max-width:min(460px,92vw);width:100%;padding:26px}
+dialog::backdrop{background:#1a0710b8}
+dialog>div{display:grid;gap:14px}
+dialog h2{font-size:27px}
+dialog button{color:var(--cream)}dialog button.on{background:var(--candle);color:#3a1505}
+dialog input{background:#fff;color:var(--wine)}
+dialog .muted{color:#7c3a4c}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--cream);color:var(--wine);padding:10px 18px;border-radius:14px;z-index:60;font-weight:600;max-width:90vw}
+@media(max-width:1000px){
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+ header{padding:6px 10px;flex-wrap:wrap}header h1{font-size:17px}header button{padding:6px 10px}
+ #stage{padding:8px 10px;overflow:visible}
+ .windows{grid-template:minmax(0,27dvh)/1.5fr 1fr;gap:12px;flex:none}
+ .win,.win.me{border-width:5px;border-radius:44px 44px 5px 5px}
+ .reacts{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-top:4px}.reacts button{flex:none}
+ .say{font-size:19px}
+ #nav{display:flex;background:var(--deep);gap:6px;padding:6px 10px}#nav button{flex:1}
+ #app[data-t=jeux] #side,#app[data-t=chat] #game{display:none}
+}
+@media(prefers-reduced-motion:reduce){.fly,.say{animation:say 2.5s forwards}.shake div{animation:none}.wheel svg{transition:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="scene" viewBox="0 0 300 300" preserveAspectRatio="xMidYMax slice">
+  <rect width="300" height="300" fill="#e79a45"/><circle cx="150" cy="170" r="120" fill="#f6b862"/>
+  <path d="M0 0h52c6 90-8 170-40 240L0 300zM300 0h-52c-6 90 8 170 40 240l12 60z" fill="#b3304f"/>
+  <path d="M150 82l-42 62h20l-36 52h24l-38 58h144l-38-58h24l-36-52h20z" fill="#1d5c48"/><path d="M138 254h24v24h-24z" fill="#6b3a1e"/>
+  <path d="M150 62l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#fff0da"/>
+  <g fill="#ffdf8f"><circle cx="135" cy="138" r="5"/><circle cx="168" cy="165" r="5"/><circle cx="125" cy="192" r="5"/><circle cx="158" cy="212" r="5"/><circle cx="196" cy="238" r="5"/></g>
+  <g fill="#ff6f91"><circle cx="156" cy="118" r="5"/><circle cx="140" cy="168" r="5"/><circle cx="182" cy="200" r="5"/><circle cx="112" cy="236" r="5"/></g>
+  <path d="M0 276h300v24H0z" fill="#7a3a20"/>
+ </symbol>
+</svg>
+
+<main id="home">
+ <div class="art" aria-hidden="true">
+  <svg viewBox="0 0 700 800" preserveAspectRatio="xMidYMid slice">
+   <rect width="700" height="800" fill="#17233f"/><circle cx="350" cy="130" r="54" fill="#fff0da"/>
+   <g fill="#fff" id="stars"></g>
+   <path d="M0 610c120-70 230-60 350-10s240 30 350-30v230H0z" fill="#dfe8f5"/>
+   <path d="M30 330l140-120 140 120v330H30z" fill="#8c2d45"/><path d="M12 340l158-140 158 140-14 18-144-122L26 358z" fill="#fff"/>
+   <path d="M390 370l140-120 140 120v290H390z" fill="#1d5c48"/><path d="M372 380l158-140 158 140-14 18-144-122-144 122z" fill="#fff"/>
+   <svg x="100" y="370" width="140" height="180"><rect width="140" height="180" rx="66" fill="#f5e3c8"/><svg x="9" y="9" width="122" height="171"><clipPath id="c1"><path d="M0 171V60a61 60 0 01122 0v111z"/></clipPath><use href="#scene" clip-path="url(#c1)" width="122" height="171"/></svg></svg>
+   <svg x="460" y="405" width="140" height="180"><rect width="140" height="180" rx="66" fill="#f5e3c8"/><svg x="9" y="9" width="122" height="171"><use href="#scene" clip-path="url(#c1)" width="122" height="171"/></svg></svg>
+   <path d="M170 360C230 470 470 500 530 395" fill="none" stroke="#0d1426" stroke-width="4"/>
+   <g fill="#ffb454"><circle cx="205" cy="405" r="9"/><circle cx="300" cy="455" r="9"/><circle cx="410" cy="462" r="9"/><circle cx="500" cy="428" r="9"/></g><g fill="#ff6f91"><circle cx="250" cy="435" r="9"/><circle cx="355" cy="464" r="9"/><circle cx="458" cy="450" r="9"/></g>
+   <path d="M0 690c150-60 300-40 420 0s200 20 280-10v120H0z" fill="#fff"/>
+  </svg>
+ </div>
+ <form id="enter">
+  <h1>De ma fenêtre à la tienne</h1>
+  <p>Une soirée de Noël à deux, chacun chez soi : la visio, le clavardage et des jeux, des plus doux aux plus coquins.</p>
+  <div><label for="fname">Ton prénom ou petit nom</label><input id="fname" required maxlength="20" autocomplete="off"></div>
+  <div><label for="fcode">Code secret de votre soirée</label><input id="fcode" required minlength="12" maxlength="60" autocomplete="off" spellcheck="false">
+  <p class="muted" id="codehelp" style="margin-top:6px"></p></div>
+  <div class="row"><button class="main" id="go">Entrer</button><button type="button" id="copy">Copier l'invitation</button></div>
+  <p class="muted" id="homeerr" role="status"></p>
+ </form>
+</main>
+
+<div id="app" data-t="jeux" hidden>
+ <header>
+  <h1>De ma fenêtre à la tienne</h1><span id="status" role="status">Connexion…</span>
+  <button id="bcam">Caméra</button><button id="bmic">Micro</button><button id="bteams">Teams</button><button id="bset">Réglages</button><button id="bpause" class="main">Pause</button>
+ </header>
+ <section id="stage" aria-label="Visio">
+  <div class="windows">
+   <div class="win" id="wp"><svg><use href="#scene"/></svg><video id="vp" autoplay playsinline hidden></video><div class="name" id="np">En attente…</div><div class="fx"></div></div>
+   <div class="win me" id="wm"><svg><use href="#scene"/></svg><video id="vm" autoplay playsinline muted hidden></video><div class="name" id="nm"></div><div class="fx"></div></div>
+  </div>
+  <div class="reacts" id="reacts"></div>
+ </section>
+ <section id="game" aria-label="Jeux"><div id="tabs"></div><div id="board"></div></section>
+ <aside id="side">
+  <div class="row"><button id="tchat" class="on grow">Messages</button><button id="task" class="grow">Demandes</button></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="asks" hidden></div>
+  <form id="fmsg" class="row" style="flex-wrap:nowrap"><input id="imsg" placeholder="Écris un mot doux…" maxlength="800" autocomplete="off" aria-label="Message"><button class="main">Envoyer</button></form>
+ </aside>
+ <nav id="nav"><button data-t="jeux" class="on">Jeux</button><button data-t="chat">Messages et demandes</button></nav>
+</div>
+<div id="rain" aria-hidden="true"></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><div></div></dialog>
+
+<script>
+{
+'use strict';
+/* ───────── Contenu : modifie librement ces listes ───────── */
+const LEVELS=['Doux','Coquin','Épicé'];
+const REACT=['❤️','😘','😂','🔥','🥵','😈','😳','🥰','👏','🎄'];
+const SAY=['Oh là là !','Encore !','J’ai chaud…','Tu me manques','Coquin·e !','Je t’aime'];
+const RAIN={'Pluie de cœurs':['❤️','💕','💋'],'Neige':['❄️','❅','✨'],'Confettis':['🎉','🎁','⭐']};
+const ASKS=[[ // demandes : [doux, coquin, épicé]
+ 'Fais-moi ton plus beau sourire','Envoie-moi un bisou à la caméra','Dis-moi « je t’aime » lentement','Montre-moi ce que tu vois de ta fenêtre','Trinque avec moi','Chante-moi un bout d’une chanson de Noël','Ferme les yeux et écoute-moi une minute'],[
+ 'Regarde-moi sans rien dire pendant 30 secondes','Mords-toi la lèvre','Approche-toi et chuchote-moi un secret','Montre-moi une épaule','Danse un peu pour moi','Dis-moi ce que tu ferais si j’étais là'],[
+ 'Enlève un vêtement, à ton rythme','Fais glisser tes doigts là où tu voudrais les miens','Raconte-moi ton fantasme de ce soir','Laisse-moi te guider pendant deux minutes','Fais-moi languir']];
+const TRUTH=[[
+ 'Quel est ton souvenir préféré de nous deux ?','À quel moment as-tu su que c’était sérieux entre nous ?','Quelle petite habitude à moi te fait sourire ?','Quel serait notre Noël parfait dans dix ans ?','Quelle chanson te fait penser à moi ?','Qu’as-tu pensé la première fois que tu m’as vu·e ?','Quel est le plus beau cadeau que je t’ai fait sans le savoir ?','Quel voyage veux-tu faire avec moi en premier ?'],[
+ 'Quel vêtement à moi préfères-tu… et préfères-tu enlever ?','Quel est l’endroit où tu aimes le plus être embrassé·e ?','Quelle est la dernière pensée coquine que tu as eue à mon sujet ?','Quel baiser entre nous t’a fait le plus d’effet ?','Où aimerais-tu qu’on s’éclipse pendant une fête de famille ?','Qu’est-ce que je fais sans m’en rendre compte et qui te fait craquer ?','Lumière tamisée, bougies ou noir complet ?'],[
+ 'Raconte-moi en détail notre prochaine nuit ensemble','Quel fantasme n’as-tu jamais osé me dire ?','Quelle est notre nuit la plus torride, et pourquoi ?','Qu’est-ce que tu veux que je te fasse dès mon retour ?','Préfères-tu mener ou te laisser mener ? Donne un exemple','Quel mot ou quelle phrase au creux de l’oreille te fait perdre la tête ?']];
+const DARE=[[
+ 'Fais une déclaration d’amour avec l’accent de ton choix','Imite le père Noël qui descend une cheminée trop petite','Trouve en 60 secondes un objet qui te fait penser à moi','Fais un cœur avec ce que tu as sous la main','Danse un slow avec un coussin pendant 30 secondes','Mime notre première rencontre','Compose-moi un poème de quatre vers, tout de suite','Porte un toast à nous deux'],[
+ 'Envoie trois baisers de trois façons différentes','Fais-moi un défilé avec ce que tu portes','Regarde-moi dans les yeux et dis ce que tu aimes de mon corps','Ouvre un bouton, ou fais semblant, très lentement','Chuchote-moi ce que tu ferais avec un ruban de cadeau','Mange quelque chose de la façon la plus séduisante possible','Fais-moi un massage… à distance, en décrivant chaque geste'],[
+ 'Fais-moi un effeuillage d’une chanson, tu choisis où t’arrêter','Suis mes instructions pendant une minute','Caresse-toi le cou et les épaules comme si c’était moi','Décris, les yeux fermés, l’endroit où sont mes mains','Choisis un vêtement : je décide s’il reste ou s’il part','Parle-moi à voix basse jusqu’à ce que je rougisse']];
+const DICE=[[['Embrasse','Montre','Complimente','Chatouille','Dessine dans l’air','Souffle sur'],['ta main','ton nez','tes cheveux','ta joue','tes oreilles','ton sourire']],
+ [['Caresse','Dévoile','Effleure','Embrasse','Décris','Fais-moi désirer'],['ton cou','ton épaule','tes lèvres','ta nuque','ton poignet','le creux de ton dos']],
+ [['Caresse lentement','Dévoile','Laisse-moi guider ta main sur','Décris ce que je ferais à','Fais languir','Effleure'],['ton ventre','tes cuisses','tes hanches','ta poitrine','ton cou','la partie de ton choix']]];
+const TIMES=['10 secondes','30 secondes','1 minute','en musique','les yeux fermés','au ralenti'];
+const PREF=[[['Chocolat chaud','Vin chaud'],['Grasse matinée','Déjeuner au lit'],['Chalet sous la neige','Plage au soleil'],['Film collés','Longue marche'],['Lettre d’amour','Message vocal'],['Ouvrir les cadeaux le 24','Ouvrir les cadeaux le 25'],['Cuisiner ensemble','Se faire livrer'],['Danser au salon','Chanter en auto']],
+ [['Baiser dans le cou','Baiser volé'],['Bain moussant','Massage aux bougies'],['Dentelle','Chandail trop grand'],['Mots doux','Mots coquins'],['Taquiner','Se faire taquiner'],['Sous le sapin','Devant le foyer']],
+ [['Mener','Se laisser mener'],['Très lentement','Tout de suite'],['Yeux bandés','Yeux dans les yeux'],['Le matin','En pleine nuit'],['Douche à deux','Sur le comptoir'],['Garder un vêtement','Tout enlever']]];
+const WHO=[['Qui est le plus romantique ?','Qui s’endort en premier devant un film ?','Qui gagne aux jeux de société ?','Qui a fait le premier pas ?','Qui vole les couvertures ?','Qui pleure devant les films de Noël ?'],
+ ['Qui embrasse le mieux ?','Qui a les pensées les plus coquines ?','Qui craque en premier ?','Qui est le plus chatouilleux ?','Qui fait le plus de sous-entendus ?'],
+ ['Qui a le plus d’imagination sous la couette ?','Qui aime le plus faire languir l’autre ?','Qui oserait l’endroit le plus fou ?','Qui va sauter sur l’autre au retour ?']];
+const GIFT=[['Bon pour un déjeuner au lit','Bon pour une soirée où tu choisis tout','Raconte ce que tu aimes le plus chez l’autre','Bon pour dix minutes de câlin sans téléphone','Chantez ensemble un refrain de Noël','Bon pour un petit voyage surprise'],
+ ['Bon pour un massage de 20 minutes','Bon pour un baiser d’une minute sans mains','L’autre te doit une danse, maintenant','Bon pour un bain à deux','Dis une chose que tu as envie de faire à son retour'],
+ ['Bon pour une nuit sans réveil et sans pyjama','Bon pour réaliser un fantasme choisi à deux','Chacun enlève une pièce de vêtement','Tu diriges les trois prochaines minutes']];
+const WORDS=['sapin','renne','baiser','bonhomme de neige','cheminée','père Noël','moustache','lit','bougie','cœur','raquettes','champagne','lutin','menottes','bain moussant','bikini','dinde','traîneau','pyjama','massage','étoile','patins','gui','soutien-gorge','chocolat chaud','avion'];
+const WHEEL=['Un baiser','Un secret','Un compliment','Une danse','Un gage au choix','Un souvenir'];
+
+/* ───────── Petits outils ───────── */
+const $=id=>document.getElementById(id), rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(v===true)e.setAttribute(x,'');else if(v!==false&&v!=null)e.setAttribute(x,v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36).padStart(2,'0')).join('');
+const store={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3800)};
+let ac;const ding=(f=880)=>{try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.09,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.7);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.7)}catch{}};
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copié. Envoie-le par texto ou courriel.')}catch{show('À copier',h('p',{style:'overflow-wrap:anywhere;user-select:all'},t),h('button',{onclick:()=>$('dlg').close()},'Fermer'))}}
+function show(title,...k){const d=$('dlg');d.firstElementChild.replaceChildren(h('h2',{},title),...k);if(!d.open)d.showModal()}
+
+/* ───────── Identité ───────── */
+const me=store.get('id')||uid();store.set('id',me);
+const boot=Date.now();
+let name='',peer=null,key,topic,ready=false;   // peer={id,boot,name,seen}
+
+/* ───────── Transport : relais publics + lien direct, tout est chiffré (AES-GCM) ───────── */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const NTFY='https://ntfy.sh';                  // secours sur le port 443 (réseaux d'hôtel)
+const te=new TextEncoder,td=new TextDecoder;
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(code){
+ const c=te.encode(code.trim().toLowerCase()),raw=await crypto.subtle.importKey('raw',c,'PBKDF2',false,['deriveBits']);
+ const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('noel-a-deux-v1'),iterations:300000},raw,512));
+ key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
+ topic='nd'+[...bits.slice(32,48)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+class Mqtt{ // client MQTT 3.1.1 minimal (QoS 0)
+ constructor(url){this.url=url;this.wait=2000;this.up=false;this.open()}
+ open(){
+  let w;try{w=this.ws=new WebSocket(this.url,'mqtt')}catch{return}
+  w.binaryType='arraybuffer';let buf=new Uint8Array(0);
+  w.onopen=()=>{const id=this.str('n'+uid().slice(0,16));this.pkt(0x10,[...this.str('MQTT'),4,2,0,30,...id])};
+  w.onmessage=e=>{const n=new Uint8Array(e.data),b=new Uint8Array(buf.length+n.length);b.set(buf);b.set(n,buf.length);buf=b;
+   for(;;){if(buf.length<2)return;let len=0,m=1,i=1,x;do{if(i>=buf.length)return;x=buf[i++];len+=(x&127)*m;m*=128}while(x&128);if(buf.length<i+len)return;const t=buf[0]>>4,body=buf.slice(i,i+len);buf=buf.slice(i+len);
+    if(t===2){if(body[1]===0)this.pkt(0x82,[0,1,...this.str(topic),0]);else w.close()}
+    if(t===9){this.up=true;this.wait=2000;clearInterval(this.ping);this.ping=setInterval(()=>this.pkt(0xC0,[]),20000);hello();paint()}
+    if(t===3)receive(td.decode(body.subarray(2+(body[0]<<8)+body[1])),'mqtt')}};
+  w.onclose=()=>{this.up=false;clearInterval(this.ping);paint();setTimeout(()=>this.open(),this.wait);this.wait=Math.min(this.wait*2,30000)};
+ }
+ str(s){const b=te.encode(s);return[b.length>>8,b.length&255,...b]}
+ pkt(h0,body){if(this.ws?.readyState!==1)return;const l=[];let n=body.length;do{let x=n%128;n=Math.floor(n/128);l.push(n?x|128:x)}while(n);const o=new Uint8Array(1+l.length+body.length);o[0]=h0;o.set(l,1);o.set(body,1+l.length);this.ws.send(o)}
+ pub(s){if(this.up){const t=this.str(topic),b=te.encode(s),a=new Uint8Array(t.length+b.length);a.set(t);a.set(b,t.length);this.pkt(0x30,a)}}
+}
+let links=[],es,ntfyUp=false,viaMqtt=0;
+function split(id,s,max){const n=Math.ceil(s.length/max);return Array.from({length:n},(_,i)=>`${id}.${i}.${n}.${s.slice(i*max,(i+1)*max)}`)}
+async function send(type,data,{light}={}){
+ if(!key)return;
+ const iv=crypto.getRandomValues(new Uint8Array(12)),id=uid(),plain=te.encode(JSON.stringify({f:me,b:boot,nm:name,t:type,d:data}));
+ const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);const s=b64(o);
+ const direct=dc?.readyState==='open';
+ if(direct)for(const p of split(id,s,14000))try{dc.send(p)}catch{}
+ if(!light||!direct)for(const l of links)l.pub(`${id}.0.1.${s}`);
+ if(!direct&&!light&&Date.now()-viaMqtt>40000)for(const p of split(id,s,3000))fetch(`${NTFY}/${topic}`,{method:'POST',body:p}).catch(()=>{});
+}
+const seen=new Set,parts=new Map;
+async function receive(s,via){
+ const m=/^([a-z0-9]+)\.(\d+)\.(\d+)\.(.+)$/s.exec(s);if(!m)return;const[,id,k,n,d]=m;if(seen.has(id))return;
+ let full=d;if(+n>1){if(+n>400)return;const p=parts.get(id)||[];p[+k]=d;parts.set(id,p);if(p.filter(x=>x!=null).length<+n)return;parts.delete(id);full=p.join('')}
+ seen.add(id);if(seen.size>4000)seen.delete(seen.values().next().value);
+ let o;try{const u=unb64(full);o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))))}catch{return}
+ if(o.f===me)return;
+ if(via==='mqtt')viaMqtt=Date.now();
+ const nm=String(o.nm||'').slice(0,20);
+ if(peer&&(o.f===peer.id?o.b<peer.boot:o.b<peer.boot&&Date.now()-peer.seen<30000))return; // ancienne page
+ const fresh=!peer||peer.id!==o.f||peer.boot!==o.b;
+ if(fresh){peer={id:o.f,boot:o.b};peer.seen=Date.now();peer.name=nm;resetPc();hello();send('sync',{S,log:log.filter(x=>x.by===me).slice(-80)});info(`${nm} est là ❤️`);ding(660);renderGame()}
+ peer.seen=Date.now();if(peer.name!==nm){peer.name=nm;renderGame()}
+ paint();on[o.t]?.(o.d);
+}
+const hello=()=>send('hello',0);
+function connect(){
+ links=BROKERS.map(u=>new Mqtt(u));
+ try{es=new EventSource(`${NTFY}/${topic}/sse`);es.onopen=()=>{ntfyUp=true;paint();hello()};es.onerror=()=>{ntfyUp=false;paint()};es.onmessage=e=>{try{const j=JSON.parse(e.data);if(j.event==='message')receive(j.message,'ntfy')}catch{}}}catch{}
+ let i=0;setInterval(()=>{i++;if(Date.now()-viaMqtt<40000||dc?.readyState==='open'||i%6===0)hello();else for(const l of links)if(l.up){helloMqtt();break}if(here()&&pc?.signalingState==='have-local-offer')send('sig',{to:peer.boot,d:pc.localDescription});paint()},10000);
+}
+async function helloMqtt(){const v=viaMqtt;viaMqtt=Date.now();await hello();viaMqtt=v} // battement sans solliciter ntfy
+const here=()=>peer&&Date.now()-peer.seen<35000;
+function paint(){
+ if(!ready)return;const net=links.some(l=>l.up)||ntfyUp||dc?.readyState==='open';
+ $('status').textContent=here()?(dc?.readyState==='open'?'Ensemble, lien direct':'Ensemble'):net?'En attente de l’autre…':'Connexion…';
+ $('np').textContent=here()?peer.name:peer?`${peer.name} s’est éloigné·e…`:'En attente…';
+ $('nm').textContent=name;
+ const st=peer&&get('cam.'+peer.id);const live=st&&here()&&pc?.connectionState==='connected'&&$('vp').srcObject;$('vp').hidden=!live;
+ $('vm').hidden=!(cam&&stream);
+ $('bcam').textContent=cam?'Fermer le rideau':'Caméra';$('bcam').className=cam?'pine':'';
+ $('bmic').textContent=mic?'Couper le micro':'Micro';$('bmic').className=mic?'pine':'';
+}
+
+/* ───────── État partagé (dernière écriture gagne, par clé) ───────── */
+let S={};const get=k=>S[k]?.v;
+const set=(k,v)=>{const e=S[k]={v,n:(S[k]?.n||0)+1,by:me};send('set',{k,e});changed(k)};
+function apply(k,e){if(!e||typeof e.n!=='number'||k==='__proto__')return;const c=S[k];if(!c||e.n>c.n||(e.n===c.n&&e.by>c.by)){S[k]=e;changed(k)}}
+function changed(k){
+ if(k==='pause'&&get(k))toast('Pause douce : on revient au niveau Doux. Prenez votre temps.');
+ if(k==='teams'||k.startsWith('cam.'))paint();
+ if(k==='wheel.spin')spin();
+ if(k.startsWith('open.')&&get(k)&&S[k].by!==me)gift(get(k),true);
+ renderGame();if(k.startsWith('lvl.'))renderAsks();
+}
+const level=()=>Math.min(get('lvl.'+me)??0,peer?get('lvl.'+peer.id)??0:0);
+const deck=d=>d.slice(0,level()+1).flatMap((x,i)=>i===level()?[...x,...x]:x);   // favorise le niveau choisi
+const used={};const draw=(k,d)=>{const all=deck(d);used[k]??=[];let f=all.filter(x=>!used[k].includes(x));if(!f.length){used[k]=[];f=all}const x=pick(f);used[k].push(x);return x};
+
+/* ───────── Réception ───────── */
+const on={
+ sync(d){for(const[k,e]of Object.entries(d.S||{}))apply(k,e);for(const m of d.log||[])addMsg(m)},
+ set(d){apply(String(d.k),d.e)},
+ chat(m){addMsg(m);ding()},
+ react(d){react($('wp'),d)},
+ rain(d){if(RAIN[d])rain(d)},
+ ask(d){ding(990);const a=(r,c)=>h('button',{class:c,onclick:()=>{send('reply',{q:d,r});info(`« ${d} » : ${r}`);$('dlg').close()}},r);
+  show(`${peer.name} te demande…`,h('p',{style:'font-size:20px'},String(d).slice(0,200)),h('div',{class:'row'},a('Avec plaisir','on'),a('Plus tard'),a('Je passe')),h('p',{class:'muted'},'Passer est toujours une bonne réponse.'));navigator.vibrate?.(120)},
+ reply(d){info(`« ${d.q} » : ${d.r}`);toast(`${peer.name} : ${d.r}`);ding(700)},
+ seg(d){if(Array.isArray(d)){strokes.push(d);line(d)}},
+ wipe(){strokes=[];redraw()},
+ guess(g){const ok=word&&norm(g)===norm(word);info(`Réponse au dessin : ${g}${ok?', trouvé !':''}`);if(ok){set('draw',{...get('draw'),found:word});send('rain','Confettis');rain('Confettis');word=null;renderGame()}},
+ sig:signal
+};
+
+/* ───────── Visio (WebRTC, d'un appareil à l'autre) ───────── */
+let pc,dc,stream,cam=false,mic=false,making=false,ignore=false,cands=[],pend=[],pendT;
+function resetPc(){
+ try{pc?.close()}catch{}cands=[];pend=[];making=ignore=false;
+ const p=pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});
+ const to=peer.boot;
+ dc=p.createDataChannel('d',{negotiated:true,id:0});dc.onopen=()=>{hello();paint()};dc.onclose=paint;dc.onmessage=e=>receive(e.data,'dc');
+ const rs=new MediaStream;$('vp').srcObject=null;
+ p.ontrack=e=>{rs.addTrack(e.track);$('vp').srcObject=rs;$('vp').play().catch(e=>{if(e.name!=='NotAllowedError')return;toast('Touche la page pour activer le son.');addEventListener('click',()=>$('vp').play().catch(()=>{}),{once:true})});paint()};
+ p.onnegotiationneeded=async()=>{if(me>peer.id&&!p.remoteDescription)return; // un seul côté fait la première offre
+  try{making=true;await p.setLocalDescription();send('sig',{to,d:p.localDescription})}catch(e){console.warn(e)}finally{making=false}};
+ p.onicecandidate=e=>{if(!e.candidate)return;pend.push(e.candidate);clearTimeout(pendT);pendT=setTimeout(()=>{if(p===pc)send('sig',{to,c:pend.splice(0)})},250)};
+ p.onconnectionstatechange=()=>{paint();if(p===pc&&p.connectionState==='failed'&&me<peer.id&&(p.tries=(p.tries||0)+1)<6)setTimeout(()=>p.restartIce(),1500)};
+ stream?.getTracks().forEach(t=>p.addTrack(t,stream));
+}
+let chain=Promise.resolve();
+function signal(d){chain=chain.then(()=>sig(d)).catch(e=>console.warn(e))}
+async function sig(m){
+ if(m.to!==boot||!pc)return;const polite=me>peer.id,p=pc;
+ if(m.d){const clash=m.d.type==='offer'&&(making||p.signalingState!=='stable');ignore=!polite&&clash;if(ignore)return;if(m.d.type==='answer'&&p.signalingState!=='have-local-offer')return;
+  await p.setRemoteDescription(m.d);if(m.d.type==='offer'){await p.setLocalDescription();send('sig',{to:peer.boot,d:p.localDescription})}
+  for(const c of cands.splice(0))await p.addIceCandidate(c).catch(()=>{})}
+ else if(m.c)for(const c of m.c){if(!p.remoteDescription)cands.push(c);else await p.addIceCandidate(c).catch(()=>{})}
+}
+async function media(kind){
+ const isCam=kind==='video';
+ let t=stream?.getTracks().find(t=>t.kind===kind&&t.readyState==='live');
+ if(!t){
+  if(!navigator.mediaDevices)return toast('Caméra indisponible ici : ouvre la page dans Chrome ou Edge.');
+  try{const s=await navigator.mediaDevices.getUserMedia(isCam?{video:{width:{ideal:1280},facingMode:'user'}}:{audio:{echoCancellation:true,noiseSuppression:true}});t=s.getTracks()[0];
+   stream??=new MediaStream;const old=stream.getTracks().find(x=>x.kind===kind);if(old)stream.removeTrack(old);stream.addTrack(t);
+   const sn=old&&pc?.getSenders().find(x=>x.track===old);if(sn)await sn.replaceTrack(t);else pc?.addTrack(t,stream);$('vm').srcObject=stream}
+  catch(e){return toast(e.name==='NotReadableError'?'Déjà utilisée par Teams ? Ferme-la là-bas d’abord.':'Accès refusé : autorise la caméra et le micro dans ton navigateur.')}
+  if(isCam)cam=false;else mic=false;
+ }
+ if(isCam){cam=!cam;t.enabled=cam;set('cam.'+me,cam)}else{mic=!mic;t.enabled=mic}
+ paint();
+}
+$('bcam').onclick=()=>media('video');$('bmic').onclick=()=>media('audio');
+
+/* ───────── Messages, réactions, demandes ───────── */
+let log=[];try{log=JSON.parse(store.get('log')||'[]')}catch{}
+function addMsg(m){if(!m||log.some(x=>x.id===m.id))return;log.push({id:String(m.id),by:m.by,x:String(m.x).slice(0,800),t:+m.t||Date.now()});log.sort((a,b)=>a.t-b.t);log=log.slice(-200);store.set('log',JSON.stringify(log));renderLog()}
+const info=x=>{log.push({id:uid(),x,t:Date.now()});renderLog()};
+function renderLog(){$('log').replaceChildren(...log.map(m=>h('div',{class:'msg '+(!m.by?'info':m.by===me?'mine':'')},m.x)));$('log').scrollTop=1e9}
+$('fmsg').onsubmit=e=>{e.preventDefault();const x=$('imsg').value.trim();if(!x)return;$('imsg').value='';if(!$('asks').hidden)return ask(x);const m={id:uid(),by:me,x,t:Date.now()};addMsg(m);send('chat',m)};
+function ask(x){if(!here())return toast('Attends que l’autre soit connecté·e.');send('ask',x);info(`Tu demandes : « ${x} »`);toast('Demande envoyée')}
+function renderAsks(){$('asks').replaceChildren(...ASKS.slice(0,level()+1).flatMap((l,i)=>[h('h3',{},LEVELS[i]),...l.map(x=>h('button',{onclick:()=>ask(x)},x))]))}
+function side(a){$('asks').hidden=!a;$('log').hidden=a;$('task').classList.toggle('on',a);$('tchat').classList.toggle('on',!a);$('imsg').placeholder=a?'Ou écris ta propre demande…':'Écris un mot doux…';if(!a)renderLog()}
+$('tchat').onclick=()=>side(false);$('task').onclick=()=>{renderAsks();side(true)};
+function react(win,d){
+ const fx=win.querySelector('.fx');if(REACT.includes(d))for(let i=0;i<(calm?1:5);i++)setTimeout(()=>{const e=h('span',{class:'fly',style:`left:${10+rnd(70)}%;--dx:${rnd(80)-40}px;--r:${rnd(50)-25}deg`},d);fx.append(e);setTimeout(()=>e.remove(),3500)},i*130);
+ else if(SAY.includes(d)){const e=h('span',{class:'say'},d);fx.append(e);setTimeout(()=>e.remove(),3000)}
+}
+function rain(k){if(calm)return toast(k);for(let i=0;i<46;i++)$('rain').append(h('i',{style:`left:${rnd(100)}%;font-size:${20+rnd(30)}px;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*2}s;--dx:${rnd(160)-80}px;--r:${rnd(360)}deg`},pick(RAIN[k])));clearTimeout(rain.t);rain.t=setTimeout(()=>$('rain').replaceChildren(),8500)}
+$('reacts').append(...REACT.map(e=>h('button',{class:'e','aria-label':'Réaction '+e,onclick:()=>{send('react',e);react($('wm'),e)}},e)),...SAY.map(s=>h('button',{onclick:()=>{send('react',s);react($('wm'),s)}},s)),...Object.keys(RAIN).map(k=>h('button',{class:'pine',onclick:()=>{send('rain',k);rain(k)}},k)));
+
+/* ───────── Réglages, pause, Teams ───────── */
+$('bpause').onclick=()=>{set('lvl.'+me,0);set('pause',Date.now())};
+$('bset').onclick=()=>{
+ const f=()=>show('Réglages',h('p',{},'Jusqu’où veux-tu aller ce soir ? Les jeux suivent toujours le choix le plus doux des deux.'),
+  h('div',{class:'row'},LEVELS.map((l,i)=>h('button',{class:(get('lvl.'+me)??0)===i?'on':'',onclick:()=>{set('lvl.'+me,i);f()}},l))),
+  h('p',{class:'muted'},`Niveau en cours à deux : ${LEVELS[level()]}`),
+  h('button',{onclick:()=>copy(invite())},'Copier l’invitation'),
+  h('button',{onclick:()=>{log=[];store.set('log','[]');renderLog();toast('Messages effacés sur cet appareil')}},'Effacer mes messages'),
+  h('button',{onclick:()=>$('dlg').close()},'Fermer'));f()};
+$('bteams').onclick=()=>{
+ const u=get('teams'),i=h('input',{id:'tl',placeholder:'https://teams…',value:u||'','aria-label':'Lien de la réunion Teams'});
+ const ok=x=>{try{const y=new URL(x);return y.protocol==='https:'&&/(^|\.)(teams\.microsoft\.com|teams\.live\.com)$/.test(y.hostname)}catch{return false}};
+ show('Passer par Teams',h('p',{},'Teams s’ouvre à côté de cette page. Coupe d’abord la caméra et le micro ici, puis garde les deux fenêtres côte à côte.'),i,
+  h('button',{class:'on',onclick:()=>{if(!ok(i.value.trim()))return toast('Colle un lien de réunion Teams complet.');set('teams',i.value.trim());$('bteams').click()}},'Partager ce lien'),
+  ok(u)&&h('a',{href:u,target:'_blank',rel:'noopener noreferrer',style:'color:#8a2f4b;font-weight:700'},'Ouvrir la réunion'),
+  h('p',{class:'muted'},'Pour les moments intimes, évite un compte Teams du travail : l’organisation l’administre.'),h('button',{onclick:()=>$('dlg').close()},'Fermer'));
+};
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;$('app').dataset.t=t;for(const b of $('nav').children)b.classList.toggle('on',b.dataset.t===t);renderLog()};
+
+/* ───────── Jeux ───────── */
+const nameOf=id=>id===me?name:id===peer?.id?peer.name:'…';
+const other=id=>id===me?peer?.id:me;
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(un |une |le |la |les |des |du )/,'').replace(/[^a-z0-9]/g,'');
+const lvlLine=()=>h('p',{class:'muted'},`Niveau à deux : ${LEVELS[level()]}. Il se change dans Réglages, chacun de son côté.`);
+function duo(id,title,intro,make,opts){ // jeu où chacun répond en secret
+ const q=get(id),a=get(`${id}.${me}`),b=peer&&get(`${id}.${peer.id}`),ma=q&&a?.q===q.id?a.i:null,pa=q&&b?.q===q.id?b.i:null,done=ma!=null&&pa!=null;
+ const o=q?opts(q):[],same=done&&ma===pa;
+ return[h('h2',{},title),h('p',{},intro),lvlLine(),
+  q&&h('div',{class:'card'},q.text,h('small',{},done?(same?'Vous êtes sur la même longueur d’onde !':'Pas d’accord… expliquez-vous !'):ma!=null?`On attend la réponse de ${nameOf(peer?.id)}…`:pa!=null?`${nameOf(peer.id)} a répondu. À toi !`:'Répondez chacun en secret')),
+  q&&h('div',{class:'two'},o.map((x,i)=>h('button',{class:ma===i?'on':'',disabled:ma!=null,onclick:()=>set(`${id}.${me}`,{q:q.id,i})},x,done?` (${[ma===i&&name,pa===i&&peer.name].filter(Boolean).join(' et ')||'personne'})`:''))),
+  h('div',{class:'row'},h('button',{class:'main',onclick:()=>set(id,{id:uid(),...make()})},q?'Question suivante':'Commencer'))];
+}
+let word=null,strokes=[],color='#4b1024',opened=null;
+const COLORS=['#4b1024','#d13b5b','#1d5c48','#e08a1e','#33508f','#fff0da'];
+function line([c,...p]){const cv=$('cv');if(!cv||!COLORS.includes(c))return;const x=cv.getContext('2d');x.strokeStyle=c;x.lineWidth=c==='#fff0da'?30:7;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(+p[0],+p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(+p[i],+p[i+1]);x.stroke()}
+function redraw(){const cv=$('cv');if(!cv)return;cv.getContext('2d').clearRect(0,0,900,600);strokes.forEach(line)}
+function gift(g,live){show(live?`${nameOf(g.by)} ouvre un cadeau`:'Dans la boîte…',h('p',{style:'font:24px/1.3 "Young Serif",serif'},g.text),g.from&&h('p',{class:'muted'},`Caché par ${g.from}`),h('button',{class:'on',onclick:()=>$('dlg').close()},'Merci'))}
+let angle=0,lastSpin=0;
+function spin(){const s=get('wheel.spin');if(!s||s.id===lastSpin)return;lastSpin=s.id;if(tab!=='roue'){tab='roue';renderGame()}const n=items().length;angle+=1800+((360-(s.i+.5)*360/n)-(angle%360)+360)%360;requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=document.querySelector('.wheel svg');if(w)w.style.transform=`rotate(${angle}deg)`}));setTimeout(()=>{toast('La roue a choisi : '+s.text);ding(1040)},calm?0:4100)}
+const items=()=>{const l=get('wheel.items');return Array.isArray(l)&&l.length>1?l:WHEEL};
+function win4(b){for(let i=0;i<42;i++)if(b[i]!=='.')for(const[dx,dy]of[[1,0],[0,1],[1,1],[-1,1]]){let k=1;for(;k<4;k++){const x=i%7+dx*k,y=Math.floor(i/7)+dy*k;if(x<0||x>6||y>5||b[y*7+x]!==b[i])break}if(k===4)return b[i]}return b.includes('.')?null:'='}
+const GAMES={
+ verite:['Action ou vérité',()=>{const t=get('av'),turn=t?t.turn:me,mine=turn===me||(turn!==peer?.id);
+  const go=(kind,d)=>set('av',{kind,text:draw(kind,d),turn:me,open:true});
+  return[h('h2',{},'Action ou vérité'),lvlLine(),h('div',{class:'card'},t?.open?[t.text,h('small',{},`${t.kind} pour ${nameOf(turn)}`)]:[mine?`À toi, ${name}`:`Au tour de ${nameOf(turn)}`]),
+   mine?h('div',{class:'row'},t?.open?[h('button',{class:'main',onclick:()=>{send('rain','Confettis');rain('Confettis');set('av',{turn:other(me)||me})}},'C’est fait !'),h('button',{onclick:()=>go(t.kind,t.kind==='Vérité'?TRUTH:DARE)},'Une autre'),h('button',{onclick:()=>set('av',{turn:other(me)||me})},'Je passe')]:[h('button',{class:'main grow',onclick:()=>go('Vérité',TRUTH)},'Vérité'),h('button',{class:'pine grow',onclick:()=>go('Action',DARE)},'Action')]):h('p',{},'Regarde, écoute et réagis…')]}],
+ des:['Dés coquins',()=>{const d=get('dice');return[h('h2',{},'Dés coquins'),h('p',{},'Un geste, un endroit, une façon de faire. Celui qui lance s’exécute… ou passe les dés.'),lvlLine(),h('div',{class:'dice'+(d&&Date.now()-d.t<700?' shake':'')},[0,1,2].map(i=>h('div',{},d?d.r[i]:'?'))),d&&h('p',{},`Lancé par ${nameOf(d.by)}`),h('button',{class:'main',onclick:()=>{const L=DICE[level()];set('dice',{r:[pick(L[0]),pick(L[1]),pick(TIMES)],by:me,t:Date.now()})}},'Lancer les dés')]}],
+ cadeaux:['Cadeaux',()=>{const box=Array.from({length:12},(_,i)=>i);return[h('h2',{},'Sous le sapin'),h('p',{},'Cache des mots doux ou des gages dans les boîtes, puis ouvrez-les chacun votre tour.'),lvlLine(),
+  h('form',{class:'row',onsubmit:e=>{e.preventDefault();const f=$('hide'),x=f.value.trim(),free=box.filter(i=>!get('hid.'+i)&&!get('open.'+i));if(!x)return;if(!free.length)return toast('Toutes les boîtes sont prises.');f.value='';set('hid.'+pick(free),{text:x,by:me,from:name})}},h('input',{id:'hide',class:'grow',maxlength:200,placeholder:'Écris une surprise à cacher…','aria-label':'Surprise à cacher'}),h('button',{class:'pine'},'Cacher')),
+  h('div',{class:'gifts'},box.map(i=>{const o=get('open.'+i),d=get('hid.'+i);return h('button',{class:'gift'+(o?' open':''),'aria-label':`Cadeau ${i+1}`,onclick:()=>{if(o)return gift(o);if(d?.by===me)return toast('C’est ta surprise : laisse l’autre l’ouvrir.');const g=d?{text:d.text,from:d.from,by:me}:{text:draw('gift',GIFT),by:me};set('open.'+i,g);gift(g)}},o?'Ouvert':h('b',{},d?`de ${d.from}`:i+1))})),
+  h('button',{onclick:()=>box.forEach(i=>{if(get('open.'+i)){set('open.'+i,null);set('hid.'+i,null)}})},'Remballer les boîtes ouvertes')]}],
+ pref:['Tu préfères ?',()=>duo('pref','Tu préfères ?','Choisissez sans tricher. Si vos réponses diffèrent, chacun défend la sienne.',()=>({text:'Tu préfères…',o:draw('pref',PREF)}),q=>q.o)],
+ qui:['Qui de nous deux ?',()=>duo('qui','Qui de nous deux ?','Votez en même temps, puis comparez.',()=>({text:draw('qui',WHO),ids:[me,peer?.id]}),q=>q.ids.map(nameOf))],
+ dessin:['Dessin',()=>{const d=get('draw'),mine=d?.by===me;const start=()=>{word=pick(WORDS);strokes=[];send('wipe');set('draw',{by:me,n:uid()})};
+  return[h('h2',{},'Dessine, je devine'),h('p',{},d?.found?`Trouvé : ${d.found} !`:!d?'L’un dessine un mot secret, l’autre le devine.':mine?(word?`Ton mot : ${word}`:'Prends un nouveau mot.'):`${nameOf(d.by)} dessine. Qu’est-ce que c’est ?`),
+   h('canvas',{id:'cv',width:900,height:600}),
+   mine&&!d.found?h('div',{class:'row'},COLORS.map((c,i)=>h('button',{'aria-label':i===5?'Gomme':'Couleur '+(i+1),style:`background:${c};width:44px;${c===color?'outline:3px solid #ffb454':'outline:1px solid #8a3650'};color:#4b1024`,onclick:()=>{color=c;renderGame()}},i===5?'⌫':'')),h('button',{onclick:()=>{strokes=[];send('wipe');redraw()}},'Effacer')):
+   d&&!d.found&&h('form',{class:'row',onsubmit:e=>{e.preventDefault();const g=$('gs').value.trim();if(g){send('guess',g);info('Tu proposes : '+g);$('gs').value=''}}},h('input',{id:'gs',class:'grow',maxlength:40,placeholder:'Ta réponse…',autocomplete:'off','aria-label':'Ta réponse'}),h('button',{class:'pine'},'Proposer')),
+   h('button',{class:'main',onclick:start},'À moi de dessiner')]}],
+ roue:['Roue',()=>{const l=items(),n=l.length,pt=a=>`${150+145*Math.sin(a)} ${150-145*Math.cos(a)}`,cs=['#b3304f','#1d5c48','#33508f','#a85a12'];
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 300 300');s.style.transform=`rotate(${angle}deg)`;
+  l.forEach((x,i)=>{const p=document.createElementNS(s.namespaceURI,'path'),a=2*Math.PI/n;p.setAttribute('d',`M150 150L${pt(i*a)}A145 145 0 0 1 ${pt((i+1)*a)}z`);p.setAttribute('fill',i===n-1&&n%4===1?'#7a3a8c':cs[i%4]);const t=document.createElementNS(s.namespaceURI,'text');t.textContent=x.length>17?x.slice(0,16)+'…':x;t.setAttribute('transform',`rotate(${(i+.5)*360/n-90} 150 150)`);t.setAttribute('x',284);t.setAttribute('y',154);t.setAttribute('text-anchor','end');t.setAttribute('font-size',12.5);t.setAttribute('font-weight',600);t.setAttribute('fill','#fff0da');s.append(p,t)});
+  return[h('h2',{},'La roue de vos envies'),h('p',{},'Ajoutez vos propres idées, puis laissez le hasard choisir.'),h('div',{class:'wheel'},s),h('button',{class:'main',onclick:()=>{const i=rnd(n);set('wheel.spin',{id:uid(),i,text:l[i]})}},'Tourner la roue'),
+   h('form',{class:'row',onsubmit:e=>{e.preventDefault();const x=$('wi').value.trim();if(!x)return;if(n>=12)return toast('Douze envies au maximum.');$('wi').value='';set('wheel.items',[...l,x])}},h('input',{id:'wi',class:'grow',maxlength:40,placeholder:'Ajoute une envie…',autocomplete:'off','aria-label':'Nouvelle envie'}),h('button',{class:'pine'},'Ajouter')),
+   h('div',{class:'row'},l.map((x,i)=>h('span',{class:'chip'},x,h('button',{'aria-label':'Retirer '+x,disabled:n<3,onclick:()=>set('wheel.items',l.filter((_,j)=>j!==i))},'×'))))]}],
+ quatre:['Puissance 4',()=>{const g=get('c4'),w=g&&win4(g.b),start=()=>{if(!peer)return toast('Il faut être deux !');set('c4',{b:'.'.repeat(42),p:[me,peer.id],turn:0,stake:$('stake')?.value.trim()||g?.stake||''})};
+  return[h('h2',{},'Puissance 4'),h('p',{},'Alignez quatre boules de Noël. Le perdant honore le gage.'),h('input',{id:'stake',maxlength:120,value:g?.stake||'',placeholder:'Le gage : un massage, un secret, un vêtement…','aria-label':'Gage du perdant'}),
+   g&&h('div',{class:'c4'},[...g.b].map((c,i)=>h('button',{class:c==='.'?'':'p'+c,'aria-label':`Colonne ${i%7+1}`,disabled:!!w||g.p[g.turn]!==me,onclick:()=>{const b=[...g.b];for(let y=5;y>=0;y--)if(b[y*7+i%7]==='.'){b[y*7+i%7]=String(g.turn);set('c4',{...g,b:b.join(''),turn:1-g.turn});break}}}))),
+   g&&h('p',{style:'text-align:center;font-weight:700'},w==='='?'Égalité !':w?`${nameOf(g.p[w])} gagne !${g.stake?` ${nameOf(g.p[1-w])} doit : ${g.stake}`:''}`:g.p[g.turn]===me?'À toi de jouer':`Au tour de ${nameOf(g.p[g.turn])}`),
+   h('button',{class:'main',onclick:start},g?'Nouvelle partie':'Commencer')]}]
+};
+let tab='verite';
+function renderGame(){
+ if(!ready)return;const keep=[...$('board').querySelectorAll('input')].map(i=>[i.id,i.value,i===document.activeElement,i.selectionStart,i.defaultValue]);
+ $('tabs').replaceChildren(...Object.entries(GAMES).map(([k,g])=>h('button',{class:k===tab?'on':'',onclick:()=>{tab=k;renderGame()}},g[0])));
+ if(innerWidth<=1000){const o=$('tabs').querySelector('.on');$('tabs').scrollLeft=o.offsetLeft-$('tabs').offsetLeft-40}
+ $('board').replaceChildren(...GAMES[tab][1]().filter(Boolean));
+ for(const[i,v,f,p,dv]of keep){const e=$(i);if(e){if(v!==dv)e.value=v;if(f){e.focus();e.setSelectionRange(p,p)}}}
+ const cv=$('cv');if(cv){redraw();let cur=null,t=0;const xy=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*900/r.width),Math.round((e.clientY-r.top)*600/r.height)]};
+  const flush=()=>{if(cur?.length>3){const s=[color,...cur];strokes.push(s);send('seg',s);cur=cur.slice(-2)}};
+  cv.onpointerdown=e=>{if(get('draw')?.by!==me||!word)return;cv.setPointerCapture(e.pointerId);const[x,y]=xy(e);cur=[x,y,x+1,y];line([color,...cur])};
+  cv.onpointermove=e=>{if(!cur)return;const p=xy(e);line([color,...cur.slice(-2),...p]);cur.push(...p);if(Date.now()-t>90){t=Date.now();flush()}};
+  cv.onpointerup=cv.onpointercancel=()=>{flush();cur=null}}
+}
+
+/* ───────── Accueil ───────── */
+const web=/^https?:$/.test(location.protocol);
+const gen=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';while(s.length<16){const b=crypto.getRandomValues(new Uint8Array(1))[0];if(b<240)s+=a[b%30]}return s.match(/.{4}/g).join('-')};
+const invite=()=>{const c=$('fcode').value.trim();return web?`${location.origin}${location.pathname}#${encodeURIComponent(c)}`:c};
+let hash='';try{hash=decodeURIComponent(location.hash.slice(1))}catch{}
+$('fcode').value=hash||store.get('code')||gen();$('fname').value=store.get('name')||'';
+$('codehelp').textContent=hash?'Code reçu avec ton invitation : rien à changer.':web?'Garde ce code et envoie l’invitation, ou remplace-le par celui que tu as reçu.':'Un seul code pour vous deux : envoie celui-ci, ou colle celui que tu as reçu.';
+$('copy').onclick=()=>copy(invite());
+for(let i=0;i<60;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',rnd(700));c.setAttribute('cy',rnd(560));c.setAttribute('r',1+rnd(3));$('stars').append(c)}
+$('enter').onsubmit=async e=>{
+ e.preventDefault();if(!crypto.subtle){$('homeerr').textContent='Ouvre cette page en https, ou dans Chrome ou Edge.';return}
+ $('go').disabled=true;name=$('fname').value.trim();const code=$('fcode').value.trim();store.set('name',name);store.set('code',code);
+ await derive(code);ready=true;$('home').hidden=true;$('app').hidden=false;ding();connect();renderLog();renderAsks();renderGame();paint();
+ if(!log.length)info('Choisis ton niveau dans Réglages. Chaque demande peut être refusée, et Pause ramène tout au doux.');
+};
+addEventListener('beforeunload',e=>{if(ready&&here())e.preventDefault()});
+}
+</script>
+</body>
+</html>
