@@ -144,6 +144,14 @@ dialog .muted{color:#55575f}
 }
 @media(prefers-reduced-motion:reduce){.fly,.say{animation:say 2.5s forwards}.shake div,.lit .bulb,.twk{animation:none}.wheel svg{transition:none}}
 
+/* jeux de plateau */
+#cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}#cats button{flex:1 0 auto;padding-inline:11px;font:16px/1.2 "Young Serif",Georgia,serif}
+.plateau{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.plateau div{aspect-ratio:1;border-radius:10px;background:#0a0a0cd9;border:1px solid #ffffff2b;display:grid;place-content:center;text-align:center;font-size:20px;position:relative}
+.plateau .ici{background:var(--silver);color:#101013;box-shadow:0 0 18px #dfe6ff80}.plateau b{position:absolute;inset:auto 2px 2px;font:700 12px Figtree,sans-serif;display:flex;gap:2px;justify-content:center}.plateau b i{font-style:normal;background:#101013;color:#fff;border:1px solid #fff;border-radius:9px;padding:0 5px}
+.cinq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:380px;width:100%;margin:auto}.cinq button,.quatre4 button{aspect-ratio:1;padding:0;font-size:26px}.cinq button:disabled,.quatre4 button:disabled{opacity:1}.cinq .vu{background:#0a0a0c}
+.quatre4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;width:100%;margin:auto}.quatre4 .up{background:var(--silver)}
+.main21{display:flex;gap:8px;flex-wrap:wrap}.carte{width:62px;height:88px;border-radius:9px;background:linear-gradient(165deg,#fff,#e4e5e9);color:#101013;display:grid;place-content:center;text-align:center;font:24px/1.1 "Young Serif",Georgia,serif}.carte.r{color:#a01f35}
+.gui{min-height:210px;width:100%;font:30px/1.2 "Young Serif",Georgia,serif}.gros button{font-size:40px;min-height:92px}
 /* voix */
 .txt span{transition:color .25s,opacity .25s}.parle .txt span{opacity:.38}.parle .txt span.lu{opacity:1}
 .ecoute{min-height:36px;padding:4px 12px;margin-top:6px;font-size:14px;display:block;background:#101013;color:#fff}.msg:not(.mine) .ecoute{background:var(--silver);color:#101013}
@@ -192,7 +200,8 @@ input,#zik select{background:#0a0a0ccc}
 .chip{background:#0a0a0ccc;border:1px solid #ffffff24}.chip button,.full{border-color:transparent}
 #todo button,dialog button,dialog button.pine{background:#4a4c54;color:#fff}dialog button.on{background:#101013;color:#fff}
 dialog{box-shadow:0 0 60px #dfe6ff40}dialog input{background:#fff}
-@media(max-width:1000px){#fmsg{background:#08080a}#amb img{filter:grayscale(.8) brightness(.4)}}
+@media(min-width:1001px){#cats{flex-wrap:wrap}}
+@media(max-width:1000px){.plateau{grid-template-columns:repeat(6,minmax(0,1fr))}#fmsg{background:#08080a}#amb img{filter:grayscale(.8) brightness(.4)}}
 @media(prefers-reduced-motion:reduce){.dia .net{animation:none}#amb i{display:none}#amb::after{animation:none}}
 </style>
 </head>
@@ -254,7 +263,7 @@ dialog{box-shadow:0 0 60px #dfe6ff40}dialog input{background:#fff}
   </div>
   <div class="reacts" id="reacts"></div>
  </section>
- <section id="game" aria-label="Jeux"><div id="tabs"></div><div id="board"></div></section>
+ <section id="game" aria-label="Jeux"><div id="cats"></div><div id="tabs"></div><div id="board"></div></section>
  <aside id="side">
   <div class="row"><button id="tchat" class="on grow">Messages</button><button id="task" class="grow">Demandes</button></div>
   <div id="zik" hidden><select id="zsel" aria-label="Playlist"></select><div class="row"><button class="main grow" id="zgo">3, 2, 1… lecture</button><button id="zadd">Ajouter</button></div><div id="zbox"></div></div>
@@ -405,6 +414,7 @@ const set=(k,v)=>{const e=S[k]={v,n:(S[k]?.n||0)+1,by:me};send('set',{k,e});chan
 function apply(k,e){if(!e||typeof e.n!=='number'||k==='__proto__')return;const c=S[k];if(!c||e.n>c.n||(e.n===c.n&&e.by>c.by)){S[k]=e;changed(k)}}
 function changed(k){
  keep();const mine=S[k].by===me;
+ if(k==='goto'||k==='acte')catVue=null;
  if(k==='goto'&&get(k)&&GAMES[get(k).tab]){tab=get(k).tab;if(!mine&&!quiet)toast(`${peer?.name||''} t’emmène : ${GAMES[tab][0]}`)}
  if(k==='acte'){tab='soiree';$('game').scrollTop=0}
  if(k.startsWith('tree.')&&both('tree')&&!quiet){rain('Neige');if($('zik').hidden)music()}
@@ -793,6 +803,17 @@ k:['Me connais-tu vraiment ?',["Quelle est ma couleur préférée ?","C'est quoi
 g:['Gênantes',["C'est quoi la première chose que t'as remarquée chez moi ?","T'as déjà relu nos vieux textos en cachette ?","Qu'est-ce que t'as jamais osé me dire ?","Ton pire moment de gêne devant moi ?","C'est quoi le surnom que tu me donnes dans ta tête ?","Le rêve le plus bizarre que t'as fait avec moi dedans ?","T'as déjà été jalouse sans me le dire ? De qui ?","Le message que t'as écrit puis effacé avant de me l'envoyer ?","Ta pire habitude que personne connaît ?","Qu'est-ce qui te fait rougir le plus vite ?","T'as déjà regardé mes photos longtemps quand j'étais pas là ?","Un secret que tu m'as jamais dit et que tu pourrais me dire ce soir ?"]],
 s:['Sexy',["Qu'est-ce que tu portes, là, maintenant ?","Où est-ce que t'aimes le plus que je t'embrasse ?","C'est quoi ta partie préférée de mon corps ?","Le souvenir de nous deux qui te donne chaud ?","Décris-moi le baiser parfait.","Si j'étais là ce soir, je commencerais par où ?","Quelle odeur de moi te manque le plus ?","Une caresse que t'adores ?","Mes mains, ma bouche ou mes yeux ?","Lumière tamisée ou noir total ?","Quelle tenue tu voudrais me voir porter ?"]],
 o:['Osées 🔥',["Ton fantasme que tu m'as jamais avoué ?","L'endroit le plus risqué où t'aimerais qu'on se retrouve ?","Qu'est-ce que t'aimerais que j'ose avec toi ?","Plutôt doux et lent, ou passionné et sans retenue ?","Un jeu que t'aimerais qu'on essaie ?","Qu'est-ce que tu voudrais que je te murmure à l'oreille ?","Une chambre d'hôtel juste à nous ce soir : la première chose que tu fais ?","Qu'est-ce qui t'allume le plus vite chez moi ?","Une règle pour notre prochaine nuit ensemble ?","Massage, bain, ou on va droit au but ?","Le moment où t'as eu le plus envie de moi ?","Qu'est-ce que tu me ferais si j'étais à côté de toi, là ?"]]};
+/* Questions ajoutées */
+QZ.k[1].push("Quel est mon dessert préféré ?","Quelle chanson je chante quand je me crois seul·e ?","C'est quoi mon petit luxe ?","Quel métier je voulais faire enfant ?","Qu'est-ce que je fais quand j'arrive pas à dormir ?","Mon odeur préférée ?","Le cadeau qui m'a le plus touché ?","Qu'est-ce que je range toujours au même endroit ?","Mon pire défaut, selon moi ?","Qu'est-ce qui me calme quand je suis stressé·e ?","La saison qui me ressemble le plus ?","Ma phrase quand je suis fâché·e ?","Quel animal je serais ?","De quoi je suis le plus fier ou la plus fière ?","Ce que je mange en cachette ?","Mon souvenir préféré de nos vacances ?");
+QZ.g[1].push("Ta pire photo de profil, et pourquoi tu l'avais choisie ?","T'as déjà fait semblant d'aimer quelque chose que j'avais cuisiné ?","La dernière fois que t'as parlé tout seul ou toute seule, tu disais quoi ?","T'as déjà envoyé un message à la mauvaise personne ? Il disait quoi ?","La chanson honteuse que tu connais par cœur ?","Qu'est-ce que t'as cherché de plus étrange sur Internet ce mois-ci ?","Ton mensonge le plus inutile ?","Une chose que tu fais seulement quand personne regarde ?","Ton pire cadeau reçu, et t'as dit quoi ?","T'as déjà senti un de mes chandails en cachette ?","Le compliment qui t'a rendu le plus mal à l'aise ?");
+QZ.s[1].push("Quel vêtement à moi tu gardes en tête ?","Ton endroit préféré pour poser ta tête sur moi ?","Qu'est-ce que je porte dans ton souvenir préféré ?","Un mot que t'aimes m'entendre dire tout bas ?","Lequel de mes sourires te fait fondre ?","Le moment où tu m'as trouvé·e irrésistible sans le dire ?","Un baiser dans le cou ou au creux du poignet ?","Quelle musique va avec nous deux, tard le soir ?","Qu'est-ce que t'aimerais que je te chuchote maintenant ?","Le geste tout simple qui te donne des frissons ?","Ce que tu regardes en premier quand je sors de la douche ?");
+QZ.o[1].push("Qu'est-ce que t'aimerais qu'on fasse plus souvent, sans détour ?","Mener la danse ou te laisser faire, ce soir ?","Un accessoire que t'aimerais essayer ?","La chose la plus osée que t'as pensée à mon sujet cette semaine ?","Combien de temps tu tiendrais si je te disais d'attendre ?","Un endroit de ton corps que j'ai pas assez exploré ?","Avec ou sans les yeux bandés ?","Raconte-moi nos retrouvailles, minute par minute.","Qu'est-ce que je devrais porter, ou pas, à ton arrivée ?","Un scénario à deux que t'aimerais jouer ?","Ce qui te fait perdre le contrôle à coup sûr ?");
+Object.assign(QZ,{
+n:['Nous deux',["C'est quoi notre plus belle victoire de couple ?","Quel moment difficile nous a rendus plus forts ?","Qu'est-ce qu'on fait mieux que tout le monde ?","Quelle habitude à nous deux tu voudrais garder toute la vie ?","Quel endroit est « chez nous » dans ton cœur ?","La fois où t'as été le plus fier ou la plus fière de moi ?","Qu'est-ce qui a changé en toi depuis qu'on est ensemble ?","Quel petit rituel on devrait inventer ?","Le voyage qui nous ressemble le plus ?","Qu'est-ce que nos amis disent de nous, tu penses ?","Quand est-ce que tu te sens le plus aimé·e par moi ?","Notre fou rire le plus mémorable ?","Si on avait une devise, ce serait quoi ?","Qu'est-ce que tu aimerais que je comprenne mieux ?","La photo de nous deux que tu préfères, et pourquoi ?"]],
+p:['Profondes',["De quoi t'as le plus besoin en ce moment ?","Qu'est-ce que t'as appris sur toi cette année ?","Quelle peur t'aimerais laisser derrière toi en 2026 ?","Qui t'a le plus appris à aimer ?","Quel conseil tu donnerais à la personne que t'étais à 18 ans ?","Qu'est-ce qui te rend paisible, vraiment ?","Un pardon que t'as donné ou reçu et qui a compté ?","Qu'est-ce que tu voudrais qu'on dise de toi ?","Quel rêve t'as mis de côté et que tu voudrais reprendre ?","Quand est-ce que tu te sens le plus toi-même ?","Quelle est la chose la plus courageuse que t'as faite ?","Pour quoi tu dis merci, ce soir ?","Qu'est-ce qui te manque de ton enfance ?","Qu'est-ce que l'amour veut dire pour toi aujourd'hui ?"]],
+f:['Folles',["Si on était des personnages de film de Noël, on serait qui ?","Tu gagnes un million, mais faut le dépenser d'ici demain : on fait quoi ?","Quel superpouvoir serait le plus utile dans notre couple ?","On ouvre un resto : c'est quoi le nom et le plat vedette ?","Tu peux échanger de vie avec moi une journée : tu fais quoi en premier ?","Si le sapin pouvait parler, il raconterait quoi sur nous ?","Le père Noël débarque : tu lui offres quoi à boire ?","Quel objet de la maison me ressemble le plus ?","Si notre histoire était une chanson, ce serait laquelle ?","On est coincés dans un ascenseur trois heures : on fait quoi ?","Quel serait mon nom de lutin ?","Une loi que tu imposerais dans notre maison ?","Qui de nous deux survivrait à une invasion de zombies, et comment ?","Quel serait le titre de ton autobiographie ?"]],
+r:['Notre 2027',["Qu'est-ce qu'on fait en premier quand on se retrouve ?","Une chose qu'on arrête de remettre à plus tard ?","Quel week-end on réserve dès janvier ?","Qu'est-ce qu'on apprend ensemble cette année ?","Comment tu veux qu'on fête notre prochain anniversaire ?","Quel projet un peu fou on ose ?","Qu'est-ce qu'on se promet pour les jours plus difficiles ?","Une tradition à commencer dès le prochain Noël ?","Où est-ce que tu nous vois dans cinq ans ?","Qu'est-ce que je peux faire pour te rendre la vie plus douce ?","Quel coin de la maison on transforme ?","Un oui que t'aimerais entendre de moi cette année ?"]]});
+const IDEES=["Mon film de Noël préféré ?","Mon plat préféré quand j'étais enfant ?","La ville où j'aimerais vivre ?","Mon plus grand talent caché ?","Ce que je ferais avec une journée libre ?","Ma pointure ?","Mon prénom préféré ?","Le bruit qui m'énerve le plus ?","Mon premier emploi ?","La personne que j'admire le plus ?","Mon meilleur souvenir de Noël ?","Ma saveur de crème glacée ?","Mon animal préféré ?","Le pays que je veux visiter en premier ?","Mon jeu d'enfance préféré ?","Ce que je regarde en premier le matin ?","Ma plus grande fierté cette année ?","La chanson qui me fait toujours danser ?","Le sport que je déteste ?","Ma boisson du vendredi soir ?","Ce qui me fait pleurer à tout coup ?","Mon endroit préféré dans la maison ?","Le jour où je t'ai trouvé·e irrésistible ?","Mon endroit préféré pour recevoir un baiser ?","Le vêtement de toi que je préfère ?","Le premier mot qui me vient quand je pense à toi ?"];
 const pickQ=k=>fresh('qz.'+k,QZ[k][1]);
 const GAMES={
  soiree:['Notre soirée',()=>{const a=Math.min(5,Math.max(0,get('acte')|0)),A=ACTS[a];return[
@@ -812,11 +833,12 @@ const GAMES={
    q&&h('div',{class:'card'},q.q,h('small',{},q.v?`« ${q.guess} » : ${q.v}${q.a?`. La réponse : ${q.a}`:''}`:q.guess?`${nameOf(other(q.by))} répond : « ${q.guess} »`:mine?`${nameOf(other(me))} réfléchit…`:`${nameOf(q.by)} te le demande`)),
    open&&mine&&q.guess&&h('div',{class:'row'},ans&&h('p',{style:'width:100%'},`Ta réponse : ${ans}`),h('button',{class:'main',onclick:()=>judge('exact !',2)},'Exact !'),h('button',{onclick:()=>judge('presque !',1)},'Presque'),h('button',{onclick:()=>judge('raté !',0)},'Raté')),
    open&&!mine&&!q.guess&&h('form',{class:'row',onsubmit:e=>{e.preventDefault();const x=$('qg').value.trim();if(x)set('quiz',{...q,guess:x})}},h('input',{id:'qg',class:'grow',maxlength:120,autocomplete:'off',placeholder:'Ta réponse…','aria-label':'Ta réponse'}),h('button',{class:'main'},'Répondre')),
+   !open&&h('button',{onclick:()=>{const q=fresh('idee',IDEES);$('nq').value=q;$('na').focus()}},'Donne-moi une idée de question'),
    !open&&h('h3',{},'À poser'),!open&&h('div',{class:'two'},prep.quiz.filter(x=>!x.done).map(x=>h('button',{onclick:()=>askQ(x)},x.q))),
    !open&&h('form',{class:'row',onsubmit:e=>{e.preventDefault();const a=$('nq').value.trim(),b=$('na').value.trim();if(!a||!b)return toast('Il faut la question et la réponse.');$('nq').value=$('na').value='';const x={q:a,a:b};prep.quiz.push(x);askQ(x)}},h('input',{id:'nq',class:'grow',maxlength:160,placeholder:'Une question sur toi…','aria-label':'Une question sur toi',autocomplete:'off'}),h('input',{id:'na',class:'grow',maxlength:120,placeholder:'La bonne réponse','aria-label':'La bonne réponse',autocomplete:'off'}),h('button',{class:'main'},'Poser'))]}],
  verite:['Action ou vérité',()=>{const t=get('av'),turn=t?t.turn:me,mine=turn===me||(turn!==peer?.id);
   const go=(kind,d)=>set('av',{kind,text:draw(kind,d),turn:me,open:true});
-  return[h('h2',{},'Action ou vérité'),lvlLine(),h('div',{class:'card'},t?.open?[t.text,h('small',{},`${t.kind} pour ${nameOf(turn)}`)]:[mine?`À toi, ${name}`:`Au tour de ${nameOf(turn)}`]),
+  return[h('h2',{},'Action ou vérité'),lvlLine(),h('div',{class:'card'},t?.open?[t.text,h('small',{},`${t.kind} pour ${nameOf(turn)}`)]:[mine?`À toi, ${name}`:`Au tour ${de(nameOf(turn))}`]),
    mine?h('div',{class:'row'},t?.open?[h('button',{class:'main',onclick:()=>{send('rain','Confettis');rain('Confettis');set('av',{turn:other(me)||me})}},'C’est fait !'),h('button',{onclick:()=>go(t.kind,t.kind==='Vérité'?TRUTH:DARE)},'Une autre'),h('button',{onclick:()=>set('av',{turn:other(me)||me})},'Je passe')]:[h('button',{class:'main grow',onclick:()=>go('Vérité',TRUTH)},'Vérité'),h('button',{class:'pine grow',onclick:()=>go('Action',DARE)},'Action')]):h('p',{},'Regarde, écoute et réagis…')]}],
  des:['Dés coquins',()=>{const d=get('dice');return[h('h2',{},'Dés coquins'),h('p',{},'Un geste, un endroit, une façon de faire. Celui qui lance s’exécute… ou passe les dés.'),lvlLine(),h('div',{class:'dice'+(d&&Date.now()-d.t<700?' shake':'')},[0,1,2].map(i=>h('div',{},d?d.r[i]:'?'))),d&&h('p',{},`Lancé par ${nameOf(d.by)}`),h('button',{class:'main',onclick:()=>{const L=DICE[level()];set('dice',{r:[pick(L[0]),pick(L[1]),pick(TIMES)],by:me,t:Date.now()})}},'Lancer les dés')]}],
  questions:['Questions à piger',()=>{const q=get('qz');return[h('h2',{},'À toi de piger'),h('p',{},'Choisis une catégorie. Pas de compteur, pas de limite, pas le droit de passer.'),
@@ -845,7 +867,7 @@ const GAMES={
  morpion:['Morpion à gages',()=>{const g=get('mp'),w=g&&win3(g.b),start=()=>{if(!peer)return toast('Il faut être deux !');set('mp',{b:'.........',p:[me,peer.id],turn:0,stake:$('mstake')?.value.trim()||g?.stake||''})};
   return[h('h2',{},'Morpion à gages'),h('p',{},'Trois en ligne et c’est gagné. Le perdant honore le gage.'),h('input',{id:'mstake',maxlength:120,value:g?.stake||'',placeholder:'Le gage : un bec, un secret, un vêtement…','aria-label':'Gage du perdant'}),
    g&&h('div',{class:'mp'},[...g.b].map((c,i)=>h('button',{'aria-label':`Case ${i+1}`,disabled:c!=='.'||!!w||g.p[g.turn]!==me,onclick:()=>{const b=[...g.b];b[i]=String(g.turn);set('mp',{...g,b:b.join(''),turn:1-g.turn})}},c==='0'?'🎄':c==='1'?'❤️':''))),
-   g&&h('p',{style:'text-align:center;font-weight:700'},w==='='?'Égalité ! Un baiser chacun 💋':w?`${nameOf(g.p[w])} gagne !${g.stake?` ${nameOf(g.p[1-w])} doit : ${g.stake}`:''}`:g.p[g.turn]===me?'À toi de jouer':`Au tour de ${nameOf(g.p[g.turn])}`),
+   g&&h('p',{style:'text-align:center;font-weight:700'},w==='='?'Égalité ! Un baiser chacun 💋':w?`${nameOf(g.p[w])} gagne !${g.stake?` ${nameOf(g.p[1-w])} doit : ${g.stake}`:''}`:g.p[g.turn]===me?'À toi de jouer':`Au tour ${de(nameOf(g.p[g.turn]))}`),
    h('button',{class:'main',onclick:start},g?'Nouvelle partie':'Commencer')]}],
  slow:['Le slow',()=>{const s=get('slow');return[h('h2',{},'Le slow à distance'),h('p',{},'Choisissez votre chanson, lancez-la chacun de votre côté au même moment, et dansez devant la caméra.'),
   h('form',{class:'row',onsubmit:e=>{e.preventDefault();const q=$('song').value.trim();if(q)searchIn('sres',q,x=>{play(x);set('slow',{song:x.n,id:uid()})})}},h('input',{id:'song',class:'grow',maxlength:80,placeholder:'Titre et artiste…',autocomplete:'off','aria-label':'Chanson'}),h('button',{class:'pine'},'Chercher')),
@@ -886,9 +908,95 @@ const GAMES={
  quatre:['Puissance 4',()=>{const g=get('c4'),w=g&&win4(g.b),start=()=>{if(!peer)return toast('Il faut être deux !');set('c4',{b:'.'.repeat(42),p:[me,peer.id],turn:0,stake:$('stake')?.value.trim()||g?.stake||''})};
   return[h('h2',{},'Puissance 4'),h('p',{},'Alignez quatre boules de Noël. Le perdant honore le gage.'),h('input',{id:'stake',maxlength:120,value:g?.stake||'',placeholder:'Le gage : un massage, un secret, un vêtement…','aria-label':'Gage du perdant'}),
    g&&h('div',{class:'c4'},[...g.b].map((c,i)=>h('button',{class:c==='.'?'':'p'+c,'aria-label':`Colonne ${i%7+1}`,disabled:!!w||g.p[g.turn]!==me,onclick:()=>{const b=[...g.b];for(let y=5;y>=0;y--)if(b[y*7+i%7]==='.'){b[y*7+i%7]=String(g.turn);set('c4',{...g,b:b.join(''),turn:1-g.turn});break}}}))),
-   g&&h('p',{style:'text-align:center;font-weight:700'},w==='='?'Égalité !':w?`${nameOf(g.p[w])} gagne !${g.stake?` ${nameOf(g.p[1-w])} doit : ${g.stake}`:''}`:g.p[g.turn]===me?'À toi de jouer':`Au tour de ${nameOf(g.p[g.turn])}`),
+   g&&h('p',{style:'text-align:center;font-weight:700'},w==='='?'Égalité !':w?`${nameOf(g.p[w])} gagne !${g.stake?` ${nameOf(g.p[1-w])} doit : ${g.stake}`:''}`:g.p[g.turn]===me?'À toi de jouer':`Au tour ${de(nameOf(g.p[g.turn]))}`),
    h('button',{class:'main',onclick:start},g?'Nouvelle partie':'Commencer')]}]
 };
+/* ───────── Neuf jeux de plus ───────── */
+const OUI=[['Dormir collés jusqu’à midi','Un souper aux chandelles en pyjama','Une photo de nous chaque jour pendant une semaine','Danser au salon sans raison','Un week-end sans téléphone','Écrire notre liste de rêves 2027','Un bain à deux','Refaire notre premier rendez-vous','Cuisiner un dessert ensemble en visio','Une lettre par mois pendant un an'],
+ ['Un massage complet, sans se presser','Choisir les sous-vêtements de l’autre','Un baiser d’une minute, chronométré','S’envoyer une photo un peu osée','Une soirée où l’un commande et l’autre obéit gentiment','Jouer aux inconnus dans un bar','Une douche ensemble au retour','Se réveiller en pleine nuit pour s’embrasser','Un jeu de dés coquin en personne'],
+ ['Les yeux bandés','Un ruban aux poignets','Une nuit à l’hôtel, sans dormir beaucoup','Se raconter un fantasme jusqu’au bout','Un endroit inhabituel de la maison','Regarder l’autre se déshabiller très lentement','Essayer un jouet à deux','Une nuit où tout est permis de demander','Se laisser guider seulement par la voix']];
+const DEBUTS=[['Il neigeait si fort ce soir-là que…','Dans le dernier traîneau du village, il restait deux places et…'],['La porte du chalet s’est refermée derrière nous, et…','Elle avait laissé un ruban sur la poignée de la porte…'],['Il n’y avait qu’un seul lit, une seule bougie, et…','« Ne bouge plus », a dit la voix dans le noir…']];
+const PARC='🎲V A 💋 V S C A 🎁 V R A 💋 S V D A C V 💋 A R V S A 🎁 V 💋 C A D V A R 💋 A 🏁'.replace('🎲V','V').split(' ');
+const PI={V:'❓',A:'🎭','💋':'💋',S:'📷',C:'💬','🎁':'🎁',R:'↩️',D:'🎲','🏁':'🏁'};
+const pair=()=>{if(!peer){toast('Il faut être deux !');return null}return rnd(2)?[me,peer.id]:[peer.id,me]};
+const gage=l=>h('button',{class:'main',onclick:()=>set('todo',{x:draw('dare',DARE),who:l})},`Tirer un gage pour ${nameOf(l)}`);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const say2=(...x)=>h('p',{style:'text-align:center;font-weight:700'},...x);
+const cv21=c=>{const n=c%13;return n===0?11:n>8?10:n+1},tot=l=>{let t=l.reduce((a,c)=>a+cv21(c),0),as=l.filter(c=>c%13===0).length;while(t>21&&as--)t-=10;return t};
+const carte=c=>h('div',{class:'carte'+([1,2].includes(c/13|0)?' r':'')},['A',2,3,4,5,6,7,8,9,10,'V','D','R'][c%13],h('br'),'♠♥♦♣'[c/13|0]);
+const PPC=['✊','✋','✌️'],rf={};let cbPose=[],memT;
+Object.assign(GAMES,{
+ parcours:['Le parcours des amoureux',()=>{const g=get('pa'),t=g&&g.p[g.turn],fin=g&&g.pos.findIndex(x=>x>=PARC.length-1),c=g?.c;
+  const next=()=>set('pa',{...g,c:null,turn:1-g.turn});
+  const roll=()=>{const d=1+rnd(6);let n=Math.min(PARC.length-1,g.pos[g.turn]+d),k=PARC[n],x='',again=false;
+   if(k==='V')x=draw('Vérité',TRUTH);else if(k==='A')x=draw('Action',DARE);else if(k==='💋')x='Un baiser à la caméra, chacun, sans se presser.';else if(k==='S')x='Raconte un souvenir de nous deux que l’autre a peut-être oublié.';else if(k==='C')x='Un compliment précis, les yeux dans les yeux.';else if(k==='🎁')x=draw('gift',GIFT);else if(k==='R'){x='Recule de deux cases… et envoie un clin d’œil.'}else if(k==='D'){x='Chanceux ! Tu relances le dé.';again=true}else x='';
+   if(k==='R')n-=2;const pos=[...g.pos];pos[g.turn]=n;set('pa',{...g,pos,c:{d,k,x,again}});if(k==='🏁'){send('rain','Pluie de cœurs');rain('Pluie de cœurs')}};
+  return[h('h2',{},'Le parcours des amoureux'),h('p',{},'Lancez le dé chacun votre tour. Questions, défis, baisers et cadeaux jusqu’à l’arrivée. Le gagnant choisit la suite de la soirée.'),lvlLine(),
+   g&&h('div',{class:'plateau'},PARC.map((k,i)=>h('div',{class:g.pos.includes(i)?'ici':''},PI[k],h('b',{},g.p.filter((_,j)=>g.pos[j]===i).map(q=>h('i',{},nameOf(q).slice(0,1).toUpperCase())))))),
+   c&&h('div',{class:'card'},fin>=0?`${nameOf(g.p[fin])} arrive en premier et choisit la suite !`:c.x,h('small',{},`${nameOf(t)} a fait ${c.d}`)),
+   g&&fin<0&&(c?h('button',{class:'main',onclick:()=>c.again?set('pa',{...g,c:null}):next()},c.again?'Relancer':'C’est fait, au suivant'):t===me?h('button',{class:'main',onclick:roll},'Lancer le dé'):say2(`Au tour ${de(nameOf(t))}`)),
+   h('button',{onclick:()=>{const p=pair();if(p)set('pa',{p,pos:[0,0],turn:0,c:null})}},g?'Nouvelle partie':'Commencer le parcours')]}],
+ oui:['Nos oui secrets',()=>{const L=OUI.slice(0,level()+1).flat(),a=get('ou.'+me)||{},b=(peer&&get('ou.'+peer.id))||{},x=L.find(i=>!(sig8(i) in a)),com=L.filter(i=>a[sig8(i)]>0&&b[sig8(i)]>0);
+  const rep=v=>set('ou.'+me,{...a,[sig8(x)]:v});
+  return[h('h2',{},'Nos oui secrets'),h('p',{},'Réponds pour toi, sans pression. Seules les idées qui vous tentent tous les deux s’affichent. Un non reste secret.'),lvlLine(),
+   h('div',{class:'card'},x||'Tu as répondu à tout !',h('small',{},x?`Idée ${L.filter(i=>sig8(i) in a).length+1} sur ${L.length}`:'D’autres idées apparaissent si vous montez de niveau.')),
+   x&&h('div',{class:'two'},h('button',{class:'main',onclick:()=>rep(2)},'Oui !'),h('button',{class:'pine',onclick:()=>rep(1)},'Peut-être'),h('button',{onclick:()=>rep(0)},'Pas pour moi')),
+   h('h3',{},`Vous tentent tous les deux (${com.length})`),...com.map(i=>h('div',{class:'msg',style:'max-width:none'},i,a[sig8(i)]+b[sig8(i)]===4?' 🔥':''))]}],
+ vingt:['Le 21 à gages',()=>{const g=get('vb'),T=g&&g.h.map(tot),end=g&&g.turn>1,w=end?(T[0]>21&&T[1]>21||T[0]===T[1]?-1:T[0]>21?1:T[1]>21?0:T[0]>T[1]?0:1):null,mine=g&&!end&&g.p[g.turn]===me;
+  const take=()=>{const d=[...g.d],hh=g.h.map(x=>[...x]);hh[g.turn].push(d.pop());set('vb',{...g,d,h:hh,turn:tot(hh[g.turn])>=21?g.turn+1:g.turn})};
+  const deal=()=>{const p=g&&peer&&g.p.includes(peer.id)?[g.p[1],g.p[0]]:pair();if(!p)return;const d=mix(Array.from({length:52},(_,i)=>i));set('vb',{p,h:[[d.pop(),d.pop()],[d.pop(),d.pop()]],d,turn:0})};
+  return[h('h2',{},'Le 21 à gages'),h('p',{},'Approche-toi de 21 sans dépasser. Celui qui perd la manche a un gage.'),lvlLine(),
+   ...(g?g.p.map((q,i)=>h('div',{},h('h3',{style:'margin-bottom:8px'},`${nameOf(q)} : ${T[i]}${T[i]>21?', dépassé !':''}`),h('div',{class:'main21'},g.h[i].map(carte)))):[]),
+   g&&(end?say2(w<0?'Égalité : un baiser chacun 💋':`${nameOf(g.p[w])} gagne la manche !`):mine?h('div',{class:'row'},h('button',{class:'main grow',onclick:take},'Une carte'),h('button',{class:'grow',onclick:()=>set('vb',{...g,turn:g.turn+1})},'Je reste')):say2(`${nameOf(g.p[g.turn])} joue…`)),
+   end&&w>=0&&gage(g.p[1-w]),(!g||end)&&h('button',{onclick:deal},g?'Manche suivante':'Distribuer')]}],
+ bataille:['Cache-baisers',()=>{const g=get('cb'),mi=g?g.p.indexOf(me):-1,a=g&&get('cb.'+me),b=g&&peer&&get('cb.'+peer.id),ra=a?.g===g?.id,rb=b?.g===g?.id;
+  const start=()=>{const p=pair();if(p){cbPose=[];set('cb',{id:uid(),p,turn:0,s:[[],[]]})}},grid=(f)=>h('div',{class:'cinq'},Array.from({length:25},(_,i)=>f(i)));
+  const top=[h('h2',{},'Cache-baisers'),h('p',{},'Cache quatre baisers dans ta grille. L’autre les cherche, case par case. Le premier qui trouve tout gagne.')];
+  if(!g||mi<0)return[...top,h('button',{class:'main',onclick:start},'Commencer')];
+  if(!ra)return[...top,say2(`Place tes baisers : ${cbPose.length} sur 4`),grid(i=>h('button',{class:cbPose.includes(i)?'on':'','aria-label':'Case '+(i+1),onclick:()=>{cbPose=cbPose.includes(i)?cbPose.filter(x=>x!==i):cbPose.length<4?[...cbPose,i]:cbPose;renderGame()}},cbPose.includes(i)?'💋':'')),h('button',{class:'main',disabled:cbPose.length<4,onclick:()=>set('cb.'+me,{g:g.id,c:cbPose})},'C’est caché')];
+  if(!rb)return[...top,say2(`${nameOf(other(me))} cache ses baisers…`)];
+  const hit=(j,c)=>g.s[j].filter(x=>c.includes(x)).length,mh=hit(mi,b.c),ph=hit(1-mi,a.c),w=mh===4?me:ph===4?peer.id:null,my=g.p[g.turn]===me&&!w;
+  return[...top,say2(w?`${nameOf(w)} a trouvé tous les baisers !`:my?'À toi de chercher':`${nameOf(peer.id)} cherche…`),h('h3',{},`La grille ${de(nameOf(peer.id))} : ${mh} sur 4`),
+   grid(i=>{const v=g.s[mi].includes(i);return h('button',{class:v?'vu':'','aria-label':'Case '+(i+1),disabled:!my||v,onclick:()=>{const s2=g.s.map(x=>[...x]);s2[mi].push(i);set('cb',{...g,s:s2,turn:1-g.turn});if(b.c.includes(i)){send('react','💋');react($('wm'),'💋')}}},v?(b.c.includes(i)?'💋':'❄️'):'')}),
+   h('p',{class:'muted'},`${nameOf(peer.id)} a trouvé ${ph} de tes 4 baisers.`),w&&gage(other(w)),w&&h('button',{onclick:start},'Nouvelle partie')]}],
+ memoire:['Mémoire de Noël',()=>{const g=get('mm'),done=g&&g.f.every(x=>x!==''),n=j=>g.f.filter(x=>x===j).length/2,my=g&&g.p[g.turn]===me;
+  const flip=i=>{if(!my||g.up.length>1||g.up.includes(i)||g.f[i]!=='')return;const up=[...g.up,i];if(up.length<2)return set('mm',{...g,up});
+   if(g.c[up[0]]===g.c[up[1]]){const f=[...g.f];f[up[0]]=f[up[1]]=g.turn;set('mm',{...g,up:[],f})}else{set('mm',{...g,up});clearTimeout(memT);memT=setTimeout(()=>{const z=get('mm');if(z?.id===g.id&&z.up.length>1)set('mm',{...z,up:[],turn:1-z.turn})},1300)}};
+  return[h('h2',{},'Mémoire de Noël'),h('p',{},'Trouvez les paires chacun votre tour. Une paire trouvée te fait rejouer.'),
+   g&&say2(done?(n(0)===n(1)?'Égalité ! Un baiser chacun 💋':`${nameOf(g.p[n(0)>n(1)?0:1])} gagne !`):my?'À toi':`Au tour ${de(nameOf(g.p[g.turn]))}`),
+   g&&h('div',{class:'quatre4'},g.c.map((c,i)=>{const v=g.f[i]!==''||g.up.includes(i);return h('button',{class:v?'up':'',disabled:v||!my,'aria-label':'Carte '+(i+1),onclick:()=>flip(i)},v?c:'')})),
+   g&&h('p',{class:'muted',style:'text-align:center'},g.p.map((q,j)=>`${nameOf(q)} : ${n(j)}`).join(' · ')),
+   done&&n(0)!==n(1)&&gage(g.p[n(0)>n(1)?1:0]),(!g||done||!g.p.includes(me))&&h('button',{class:'main',onclick:()=>{const p=pair();if(p){const e=['🎄','🎁','💋','🦌','⛄','🔔','🕯️','❤️'];set('mm',{id:uid(),p,turn:0,up:[],c:mix([...e,...e]),f:Array(16).fill('')})}}},g?'Nouvelle partie':'Commencer')]}],
+ mensonge:['Deux vérités, un mensonge',()=>{const g=get('dv'),mine=g?.by===me,done=g&&g.g!=null;
+  return[h('h2',{},'Deux vérités, un mensonge'),h('p',{},'Écris deux vraies choses et une fausse. L’autre doit trouver le mensonge.'),
+   g&&h('div',{class:'two',style:'grid-template-columns:1fr'},g.l.map((x,i)=>h('button',{class:done&&i===g.lie?'on':'',disabled:mine||done,style:'min-height:56px;opacity:1',onclick:()=>{set('dv',{...g,g:i});if(i===g.lie){send('rain','Confettis');rain('Confettis')}}},x,done&&i===g.lie?' (le mensonge)':done&&i===g.g?' (ton choix)'.replace('ton',mine?'son':'ton'):''))),
+   g&&say2(done?(g.g===g.lie?`Bien vu, ${nameOf(other(g.by))} !`:`${nameOf(g.by)} t’a eu·e !`.replace('t’a eu·e',mine?'a bien menti':'t’a eu·e')):mine?`${nameOf(other(me))} cherche le mensonge…`:'Lequel est faux ?'),
+   (!g||done)&&h('form',{style:'display:grid;gap:8px',onsubmit:e=>{e.preventDefault();const v=['dv1','dv2','dv3'].map(i=>$(i).value.trim());if(v.some(x=>!x))return toast('Il faut les trois phrases.');const o=mix([0,1,2]);for(const i of['dv1','dv2','dv3'])$(i).value='';set('dv',{id:uid(),by:me,l:o.map(i=>v[i]),lie:o.indexOf(2),g:null})}},...[['dv1','Une vérité'],['dv2','Une autre vérité'],['dv3','Ton mensonge']].map(([i,t])=>h('input',{id:i,maxlength:140,autocomplete:'off',placeholder:t,'aria-label':t})),h('button',{class:'main'},'Mélanger et envoyer'))]}],
+ histoire:['L’histoire à deux',()=>{const g=get('hi'),my=g&&!g.fin&&g.p[g.l.length%2]===me;
+  const start=()=>{const p=pair();if(p)set('hi',{p,d:draw('debut',DEBUTS),w:fresh('mot',WORDS),l:[]})};
+  return[h('h2',{},'L’histoire à deux'),h('p',{},'Chacun ajoute une phrase, avec un mot imposé. À la fin, relisez tout à voix haute.'),lvlLine(),
+   g&&h('div',{class:'letter'},g.d+' '+g.l.map(x=>x.x).join(' ')),
+   g&&!g.fin&&say2(my?`À toi, avec le mot « ${g.w} »`:`${nameOf(g.p[g.l.length%2])} écrit, avec le mot « ${g.w} »…`),
+   my&&h('form',{class:'row',onsubmit:e=>{e.preventDefault();const x=$('hix').value.trim();if(!x)return;$('hix').value='';set('hi',{...g,l:[...g.l,{by:me,x}],w:fresh('mot',WORDS)})}},h('input',{id:'hix',class:'grow',maxlength:260,autocomplete:'off',placeholder:'La suite de l’histoire…','aria-label':'La suite'}),h('button',{class:'main'},'Ajouter')),
+   g&&!g.fin&&g.l.length>1&&h('button',{onclick:()=>{set('hi',{...g,fin:true});send('rain','Pluie de cœurs');rain('Pluie de cœurs')}},'Fin de l’histoire'),(!g||g.fin)&&h('button',{class:'main',onclick:start},g?'Une autre histoire':'Commencer une histoire')]}],
+ reflexe:['Sous le gui',()=>{const g=get('rf'),a=g&&get('rf.'+me),b=g&&peer&&get('rf.'+peer.id),ma=a&&a.q===g.id?a.ms:null,pa=b&&b.q===g.id?b.ms:null,done=ma!=null&&pa!=null;
+  if(g&&!rf[g.id]&&ma==null){rf[g.id]=performance.now()+g.w;setTimeout(()=>tab==='reflexe'&&renderGame(),g.w)}const on=g&&performance.now()>=rf[g.id]-5,f=x=>x>=9999?'trop tôt !':`${(x/1000).toFixed(2).replace('.',',')} s`,los=done&&ma!==pa?(ma>pa?me:peer.id):null;
+  return[h('h2',{},'Sous le gui'),h('p',{},'Dès que le gui apparaît, touche-le. Trop tôt, c’est perdu. Le plus lent a un gage.'),
+   g&&ma==null&&h('button',{class:'gui'+(on?' main':''),onclick:()=>{const t=performance.now()-rf[g.id];set('rf.'+me,{q:g.id,ms:t<0?9999:Math.round(t)})}},on?'🌿 Embrasse-moi !':'Attends le gui…'),
+   g&&ma!=null&&h('div',{class:'card'},done?(los?`${nameOf(other(los))} gagne le baiser !`:'Égalité parfaite !'):`Ton temps : ${f(ma)}`,h('small',{},done?`${name} : ${f(ma)} · ${peer.name} : ${f(pa)}`:'On attend l’autre…')),
+   los&&gage(los),(!g||done)&&h('button',{class:'main',onclick:()=>{if(!peer)return toast('Il faut être deux !');set('rf',{id:uid(),w:2500+rnd(5000)})}},g?'Encore une fois':'Commencer')]}],
+ ppc:['Pierre, feuille, ciseaux',()=>{const g=get('pp'),a=g&&get('pp.'+me),b=g&&peer&&get('pp.'+peer.id),ma=a&&a.q===g.id?a.i:null,pa=b&&b.q===g.id?b.i:null,done=ma!=null&&pa!=null,w=done?(ma===pa?null:(ma-pa+3)%3===1?me:peer.id):null;
+  const sc={...(g?.s||{})};if(w)sc[w]=(sc[w]||0)+1;const champ=Object.keys(sc).find(k=>sc[k]>=3);
+  return[h('h2',{},'Pierre, feuille, ciseaux'),h('p',{},'Le premier à trois manches gagne. Le perdant a un gage.'),peer&&h('p',{class:'muted'},`${name} : ${sc[me]||0} · ${peer.name} : ${sc[peer.id]||0}`),
+   g&&done&&h('div',{class:'card'},`${PPC[ma]} contre ${PPC[pa]}`,h('small',{},w?`${nameOf(w)} gagne ${champ?'la partie !':'la manche'}`:'Égalité, on recommence')),
+   g&&!done&&h('div',{class:'two gros',style:'grid-template-columns:repeat(3,minmax(0,1fr))'},PPC.map((e,i)=>h('button',{class:ma===i?'on':'',disabled:ma!=null,'aria-label':['Pierre','Feuille','Ciseaux'][i],onclick:()=>set('pp.'+me,{q:g.id,i})},e))),
+   g&&!done&&say2(ma!=null?'On attend l’autre…':pa!=null?`${peer.name} a choisi. À toi !`:'Choisissez en secret'),champ&&gage(other(champ)),
+   (!g||done)&&h('button',{class:'main',onclick:()=>{if(!peer)return toast('Il faut être deux !');set('pp',{id:uid(),s:champ?{}:sc})}},!g||champ?'Nouvelle partie':'Manche suivante')]}]
+});
+const CATS={'Notre soirée':['soiree'],'Nous deux':['souvenirs','connais','mensonge','histoire','questions','q36','complete','pref','qui','never'],'Pour rire':['blind','dessin','memoire','bataille','reflexe','ppc','quatre','morpion'],'Plus près':['parcours','oui','verite','des','vingt','strip','roue','slow','regard'],'Surprises':['cadeaux','bons','capsule']};
+for(const k in GAMES)if(!Object.values(CATS).flat().includes(k))CATS['Pour rire'].push(k);
+let catVue=null;const catOf=t=>Object.keys(CATS).find(c=>CATS[c].includes(t));
+{const a=ACTS[2][3];ACTS[2][3]=()=>[...a(),h('div',{class:'two'},['mensonge','histoire','memoire','reflexe'].map(launch))];const b=ACTS[4][3];ACTS[4][3]=()=>{const x=b();return[...x,h('div',{class:'two'},['parcours','oui','vingt','bataille'].map(launch))]}}
 {const t=ACTS[1][3];ACTS[1][3]=()=>[...t(),h('div',{class:'two'},['slow','regard'].map(launch))];const l=ACTS[5][3];ACTS[5][3]=()=>[...l(),launch('capsule')]}
 // le fond change doucement avec les chapitres
 const AMB=['elle','coquin','chalets','cadeaux','moi','chalets'];
@@ -898,8 +1006,10 @@ let tab='soiree';
 function renderGame(){
  if(!ready)return;ambiance();const keep=[...$('board').querySelectorAll('input')].map(i=>[i.id,i.value,i===document.activeElement,i.selectionStart,i.defaultValue]);
   // l’onglet ouvert à la main reste local ; « Jouer ensemble » y amène l’autre
- $('tabs').replaceChildren(...Object.entries(GAMES).map(([k,g])=>h('button',{class:k===tab?'on':'',onclick:()=>{tab=k;renderGame()}},g[0])));
- if(innerWidth<=1000){const o=$('tabs').querySelector('.on');$('tabs').scrollLeft=o.offsetLeft-$('tabs').offsetLeft-40}
+ const cat=catVue||catOf(tab);
+ $('cats').replaceChildren(...Object.keys(CATS).map(c=>h('button',{class:c===cat?'on':'',onclick:()=>{if(CATS[c].length===1)tab=CATS[c][0];catVue=CATS[c].length===1?null:c;renderGame();$('tabs').scrollLeft=0}},c)));
+ $('tabs').hidden=CATS[cat].length===1;$('tabs').replaceChildren(...CATS[cat].map(k=>h('button',{class:k===tab?'on':'',onclick:()=>{tab=k;catVue=null;renderGame()}},GAMES[k][0])));
+ if(innerWidth<=1000){for(const n of['cats','tabs']){const o=$(n).querySelector('.on');if(o)$(n).scrollLeft=o.offsetLeft-$(n).offsetLeft-40}}
  swapBoard([...GAMES[tab][1]().filter(Boolean),...(tab!=='soiree'&&here()?[h('button',{onclick:()=>{together(tab);toast(`${peer.name} te rejoint ici`)}},`Amener ${peer.name} à ce jeu`)]:[])]);
  for(const[i,v,f,p,dv]of keep){const e=$(i);if(e){if(v!==dv)e.value=v;if(f){e.focus();e.setSelectionRange(p,p)}}}
  paintFound('sres');follow();
