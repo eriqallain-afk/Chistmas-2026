@@ -47,7 +47,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 16px
 header h1{font-size:21px;margin-right:auto}
 #status{font-size:14px;color:var(--soft)}
 #stage{background:#17233f;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
-.windows{flex:1;display:grid;grid-template-rows:minmax(170px,1.7fr) minmax(110px,1fr);gap:22px;position:relative;min-height:0}
+.windows{flex:0 0 auto;height:clamp(320px,56dvh,600px);display:grid;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);gap:18px;position:relative}
 .win{position:relative;border:7px solid #f5e3c8;border-radius:90px 90px 6px 6px;background:#e79a45;box-shadow:0 7px 0 -1px #fff;overflow:hidden}
 .win.me{border-radius:60px 60px 6px 6px}
 .win video,.win svg,.win .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -130,7 +130,7 @@ dialog .muted{color:#7c3a4c}
  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
  header{padding:6px 10px;flex-wrap:wrap}header h1{font-size:17px}header button{padding:6px 10px}
  #stage{padding:8px 10px;overflow:visible}
- .windows{grid-template:minmax(0,27dvh)/1.5fr 1fr;gap:12px;flex:none}
+ .windows{grid-template:minmax(0,27dvh)/1.5fr 1fr;gap:12px;flex:none;height:auto}
  .win,.win.me{border-width:5px;border-radius:44px 44px 5px 5px}
  .reacts{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-top:4px}.reacts button{flex:none}
  .say{font-size:19px}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.steps button{min-height:40px}
