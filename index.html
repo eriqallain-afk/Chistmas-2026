@@ -100,6 +100,8 @@ header h1{font-size:21px;margin-right:auto}
 .msg.mine{background:var(--pine);align-self:flex-end}
 .msg.info{background:none;color:var(--soft);font-size:14px;align-self:center;text-align:center;padding:0}
 #fmsg button{flex:none}#side .grow{flex:1 1 0;padding-inline:6px}
+#zik{display:grid;gap:8px;flex:none}#zik iframe{width:100%;height:clamp(175px,34vh,300px);border:0;border-radius:12px;background:var(--wine)}
+#zik select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--wine);padding:6px 10px}
 #asks{display:flex;flex-direction:column;gap:6px;overflow:auto;flex:1}
 #asks button{text-align:left;font-weight:400}
 #nav{display:none}
@@ -135,6 +137,7 @@ dialog .muted{color:#7c3a4c}
  .win,.win.me{border-width:5px;border-radius:44px 44px 5px 5px}
  .reacts{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin-top:4px}.reacts button{flex:none}
  .say{font-size:19px}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.steps button{min-height:40px}
+ #side{overflow-y:auto}#zik iframe{height:175px}#log{flex:1 0 auto}#fmsg{position:sticky;bottom:-12px;padding:6px 0;background:var(--deep)}
  #nav{display:flex;background:var(--deep);gap:6px;padding:6px 10px}#nav button{flex:1}
  #app[data-t=jeux] #side,#app[data-t=chat] #game{display:none}
 }
@@ -189,7 +192,7 @@ dialog .muted{color:#7c3a4c}
 <div id="app" data-t="jeux" hidden>
  <header>
   <h1>De ma fenêtre à la tienne</h1><span id="status" role="status">Connexion…</span>
-  <button id="bcam">Caméra</button><button id="bmic">Micro</button><button id="bteams">Teams</button><button id="bset">Réglages</button><button id="bpause" class="main">Pause</button>
+  <button id="bcam">Caméra</button><button id="bmic">Micro</button><button id="bzik">Musique</button><button id="bteams">Teams</button><button id="bset">Réglages</button><button id="bpause" class="main">Pause</button>
  </header>
  <section id="stage" aria-label="Visio">
   <div class="windows">
@@ -201,6 +204,7 @@ dialog .muted{color:#7c3a4c}
  <section id="game" aria-label="Jeux"><div id="tabs"></div><div id="board"></div></section>
  <aside id="side">
   <div class="row"><button id="tchat" class="on grow">Messages</button><button id="task" class="grow">Demandes</button></div>
+  <div id="zik" hidden><select id="zsel" aria-label="Playlist"></select><div class="row"><button class="main grow" id="zgo">3, 2, 1… lecture</button><button id="zadd">Ajouter</button></div><div id="zbox"></div></div>
   <div id="log" aria-live="polite"></div>
   <div id="asks" hidden></div>
   <form id="fmsg" class="row" style="flex-wrap:nowrap"><input id="imsg" placeholder="Écris un mot doux…" maxlength="800" autocomplete="off" aria-label="Message"><button class="main">Envoyer</button></form>
@@ -347,9 +351,10 @@ function changed(k){
  keep();const mine=S[k].by===me;
  if(k==='goto'&&get(k)&&GAMES[get(k).tab]){tab=get(k).tab;if(!mine&&!quiet)toast(`${peer?.name||''} t’emmène : ${GAMES[tab][0]}`)}
  if(k==='acte'){tab='soiree';$('game').scrollTop=0}
- if(k.startsWith('tree.')&&both('tree')&&!quiet){rain('Neige');music()}
+ if(k.startsWith('tree.')&&both('tree')&&!quiet){rain('Neige');if(!lists().length)music()}
  if(k.startsWith('lok.')&&both('lok')&&!quiet)rain('Pluie de cœurs');
  if(k.startsWith('away.'))paint();
+ if(k==='pl'||k==='plc'){zik();if(!mine&&!quiet&&k==='plc'){const x=lists().find(y=>y.u===get('plc'));if(x)toast(`${peer?.name||''} met : ${x.n}`)}}
  if(k==='slow'&&get(k)?.go&&get(k).go!==slowGo.last&&!quiet){slowGo.last=get(k).go;slowGo()}
  if(k==='pause'&&get(k)&&!quiet)toast('Pause douce : on revient au niveau Doux. Prenez votre temps.');
  if(k==='teams'||k.startsWith('cam.'))paint();
@@ -372,7 +377,7 @@ function push(){ // chacun a ses boîtes (paires ou impaires) pour ne jamais éc
  mem.set('prep',JSON.stringify(prep));
 }
 function wipeAll(){S={};strokes=[];word=null;log=[];store.set('log','[]');renderLog();for(const g of prep.gifts)g.sent=false;for(const q of prep.quiz)q.done=false}
-function restart(){const l=get('lvl.'+me);wipeAll();S.ep={v:Date.now(),n:1,by:me};keep();send('sync',{S,log:[]});set('lvl.'+me,l??0);set('cam.'+me,cam);set('away.'+me,away);push();tab='soiree';renderGame();toast('Soirée remise à zéro. Tes surprises sont de nouveau cachées.')}
+function restart(){const l=get('lvl.'+me),pl=lists(),pc=get('plc');wipeAll();S.ep={v:Date.now(),n:1,by:me};keep();send('sync',{S,log:[]});set('lvl.'+me,l??0);set('cam.'+me,cam);set('away.'+me,away);if(pl.length){set('pl',pl);set('plc',pc||pl[0].u)}push();tab='soiree';renderGame();toast('Soirée remise à zéro. Tes surprises sont de nouveau cachées.')}
 function prepare(){
  const list=(a,f)=>a.map((x,i)=>h('div',{class:'item'},f(x),h('button',{type:'button','aria-label':'Retirer',onclick:()=>{keepLetter();a.splice(i,1);savePrep();prepare()}},'×')));
  const keepLetter=()=>{const l=$('plet');if(l){prep.letter=l.value.trim().slice(0,4000)}};
@@ -388,7 +393,7 @@ function prepare(){
 /* « Douce nuit » en boîte à musique */
 const SONG='67 1.5,69 .5,67 1,64 3,67 1.5,69 .5,67 1,64 3,74 2,74 1,71 3,72 2,72 1,67 3,69 2,69 1,72 1.5,71 .5,69 1,67 1.5,69 .5,67 1,64 3,69 2,69 1,72 1.5,71 .5,69 1,67 1.5,69 .5,67 1,64 3,74 2,74 1,77 1.5,74 .5,71 1,72 3,76 3,72 1.5,67 .5,64 1,67 1.5,65 .5,62 1,60 4';
 let out;function music(){try{if(out){out.disconnect();out=null;return}ac??=new AudioContext();out=ac.createGain();out.gain.value=.11;out.connect(ac.destination);const o0=out;let t=ac.currentTime+.1;for(const n of SONG.split(',')){const[m,b]=n.split(' ').map(Number);for(const[k,v]of[[1,1],[3,.18]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440*2**((m+12-69)/12)*k;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);o.connect(g).connect(o0);o.start(t);o.stop(t+1.9)}t+=b*.55}setTimeout(()=>{if(out===o0)out=null},(t-ac.currentTime+2)*1000)}catch{}}
-function count(){['3','2','1','Santé !'].forEach((x,i)=>setTimeout(()=>{for(const w of[$('wp'),$('wm')])bubble(w,x);ding(i<3?520:1040);if(i===3)rain('Confettis')},i*1000))}
+function count(k){const m=k==='m';if(m&&$('zik').hidden)$('bzik').click();['3','2','1',m?'Appuie sur ▶':'Santé !'].forEach((x,i)=>setTimeout(()=>{for(const w of[$('wp'),$('wm')])bubble(w,x);ding(i<3?520:1040);if(i===3&&!m)rain('Confettis')},i*1000))}
 
 /* ───────── Réception ───────── */
 const on={
@@ -482,6 +487,31 @@ $('bteams').onclick=()=>{
   ok(u)&&h('a',{href:u,target:'_blank',rel:'noopener noreferrer',style:'color:#8a2f4b;font-weight:700'},'Ouvrir la réunion'),
   h('p',{class:'muted'},'Pour les moments intimes, évite un compte Teams du travail : l’organisation l’administre.'),h('button',{onclick:()=>$('dlg').close()},'Fermer'));
 };
+/* ───────── Musique : lecteur Apple Music, une liste choisie pour les deux ───────── */
+function apple(u){ // lien de partage → lien du lecteur, ou null
+ try{const y=new URL(/src="([^"]+)"/.exec(u)?.[1]||String(u).trim());if(y.protocol!=='https:'||!/^(embed\.|geo\.)?music\.apple\.com$/.test(y.hostname))return null;
+  const m=/^\/([a-z]{2})\/(playlist|album|song)\/(?:([^/]+)\/)?((?:pl\.)?[\w-]+)\/?$/.exec(y.pathname);if(!m)return null;const i=y.searchParams.get('i');
+  let n=m[3]||'';try{n=decodeURIComponent(n)}catch{}n=n.replace(/-/g,' ').trim();
+  return{src:`https://embed.music.apple.com${y.pathname}${/^\d+$/.test(i||'')?'?i='+i:''}`,n:n?n[0].toUpperCase()+n.slice(1):'Ma playlist'}}catch{return null}
+}
+const lists=()=>(Array.isArray(get('pl'))?get('pl'):[]).filter(x=>x&&apple(x.u)).slice(0,20);
+function zik(){
+ const l=lists(),c=l.find(x=>x.u===get('plc'))||l[0];$('zsel').replaceChildren(...l.map(x=>h('option',{value:x.u,selected:x===c},String(x.n).slice(0,60))));$('zsel').hidden=$('zgo').hidden=!l.length;
+ const src=c&&apple(c.u).src,f=$('zbox').querySelector('iframe');
+ if(!c)$('zbox').replaceChildren(h('p',{class:'muted'},'Aucune playlist pour l’instant.'));
+ else if(f?.getAttribute('src')!==src)$('zbox').replaceChildren(h('iframe',{src,title:'Lecteur Apple Music',allow:'autoplay *; encrypted-media *; fullscreen *; clipboard-write',referrerpolicy:'strict-origin-when-cross-origin',sandbox:'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation'}));
+}
+function addList(){
+ show('Mes playlists Apple Music',...lists().map(x=>h('div',{class:'item'},x.n,h('button',{'aria-label':'Retirer '+x.n,onclick:()=>{set('pl',lists().filter(y=>y.u!==x.u));addList()}},'×'))),
+  h('form',{class:'row',onsubmit:e=>{e.preventDefault();const u=$('zu').value.trim(),a=apple(u);if(!a)return toast(/library/.test(u)?'Ce lien est privé. Dans Musique : Partager la playlist, puis Copier le lien.':'Colle un lien music.apple.com de playlist, d’album ou de chanson.');
+   const n=$('zn').value.trim()||a.n,l=lists().filter(x=>x.u!==a.src);if(l.length>=20)return toast('Vingt listes au maximum.');set('pl',[...l,{u:a.src,n}]);if(!l.length)set('plc',a.src);toast('Playlist ajoutée');addList()}},
+   h('input',{id:'zu',placeholder:'https://music.apple.com/…','aria-label':'Lien de la playlist',autocomplete:'off'}),h('input',{id:'zn',class:'grow',maxlength:60,placeholder:'Nom (facultatif) : Pour danser','aria-label':'Nom de la playlist',autocomplete:'off'}),h('button',{class:'on'},'Ajouter')),
+  h('p',{class:'muted'},'Dans l’app Musique : ouvre la playlist, touche … puis Partager, et copie le lien. Pour entendre les chansons au complet, chacun se connecte à son abonnement Apple Music dans le lecteur ; sinon, ce sont des extraits.'),
+  h('button',{onclick:()=>$('dlg').close()},'Fermer'));
+}
+$('bzik').onclick=()=>{const small=innerWidth<=1000&&$('app').dataset.t!=='chat';if(small)$('nav').querySelector('[data-t=chat]').click();$('zik').hidden=small?false:!$('zik').hidden;$('bzik').classList.toggle('on',!$('zik').hidden);zik();if(!$('zik').hidden&&!lists().length)addList()};
+$('zadd').onclick=addList;$('zsel').onchange=()=>set('plc',$('zsel').value);
+$('zgo').onclick=()=>{send('count','m');count('m')};
 $('bfull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if($('wp').requestFullscreen)$('wp').requestFullscreen().catch(()=>{});else $('vp').webkitEnterFullscreen?.()};document.addEventListener('fullscreenchange',()=>$('bfull').textContent=document.fullscreenElement?'Réduire':'Agrandir');
 $('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;$('app').dataset.t=t;for(const b of $('nav').children)b.classList.toggle('on',b.dataset.t===t);renderLog()};
 
