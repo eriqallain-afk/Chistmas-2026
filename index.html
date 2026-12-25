@@ -43,7 +43,7 @@ label{display:block;font-weight:600;margin-bottom:6px}
 
 /* application */
 #app{height:100dvh;display:grid;grid-template-columns:minmax(280px,34%) minmax(0,1fr) minmax(270px,320px);grid-template-rows:auto minmax(0,1fr)}
-header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--deep)}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 16px;background:var(--deep)}
 header h1{font-size:21px;margin-right:auto}
 #status{font-size:14px;color:var(--soft)}
 #stage{background:#17233f;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
@@ -128,7 +128,8 @@ dialog h2{font-size:27px}
 dialog button{color:var(--cream)}dialog button.on{background:var(--candle);color:#3a1505}
 dialog input{background:#fff;color:var(--wine)}
 dialog .muted{color:#7c3a4c}
-#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--cream);color:var(--wine);padding:10px 18px;border-radius:14px;z-index:60;font-weight:600;max-width:90vw}
+#todo{flex:1 0 100%;background:var(--candle);color:#3a1505;border-radius:16px;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;font:19px/1.25 "Young Serif",Georgia,serif}#todo span{flex:1}#todo button{flex:none;background:var(--wine);color:var(--cream);font:600 16px Figtree,sans-serif}
+#toast{position:fixed;inset:auto auto 76px 50%;margin:0;border:0;box-shadow:0 4px 22px #1a0710;transform:translateX(-50%);background:var(--cream);color:var(--wine);padding:10px 18px;border-radius:14px;z-index:60;font-weight:600;max-width:90vw}
 @media(max-width:1000px){
  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
  header{padding:6px 10px;flex-wrap:wrap}header h1{font-size:17px}header button{padding:6px 10px}
@@ -192,7 +193,7 @@ dialog .muted{color:#7c3a4c}
 <div id="app" data-t="jeux" hidden>
  <header>
   <h1>De ma fenêtre à la tienne</h1><span id="status" role="status">Connexion…</span>
-  <button id="bcam">Caméra</button><button id="bmic">Micro</button><button id="bzik">Musique</button><button id="bteams">Teams</button><button id="bset">Réglages</button><button id="bpause" class="main">Pause</button>
+  <button id="bcam">Caméra</button><button id="bmic">Micro</button><button id="bzik">Musique</button><button id="bteams">Teams</button><button id="bset">Réglages</button><button id="bpause" class="main">Pause</button><div id="todo" role="status" hidden></div>
  </header>
  <section id="stage" aria-label="Visio">
   <div class="windows">
@@ -212,7 +213,7 @@ dialog .muted{color:#7c3a4c}
  <nav id="nav"><button data-t="jeux" class="on">Soirée</button><button data-t="chat">Messages et demandes</button></nav>
 </div>
 <div id="rain" aria-hidden="true"></div>
-<div id="toast" role="status" hidden></div>
+<div id="toast" role="status" popover="manual" hidden></div>
 <dialog id="dlg"><div></div></dialog>
 
 <script>
@@ -257,7 +258,7 @@ const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Objec
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36).padStart(2,'0')).join('');
 const store={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3800)};
+let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;try{$('toast').hidePopover();$('toast').showPopover()}catch{}clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3800)};
 let ac;const ding=(f=880)=>{try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.09,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.7);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.7)}catch{}};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copié. Envoie-le par texto ou courriel.')}catch{show('À copier',h('p',{style:'overflow-wrap:anywhere;user-select:all'},t),h('button',{onclick:()=>$('dlg').close()},'Fermer'))}}
 function show(title,...k){const d=$('dlg');d.firstElementChild.replaceChildren(h('h2',{},title),...k);if(!d.open)d.showModal()}
@@ -354,6 +355,7 @@ function changed(k){
  if(k.startsWith('tree.')&&both('tree')&&!quiet){rain('Neige');if($('zik').hidden)music()}
  if(k.startsWith('lok.')&&both('lok')&&!quiet)rain('Pluie de cœurs');
  if(k.startsWith('away.'))paint();
+ if(k==='todo'){todo();if(!get('todo')&&!quiet)rain('Pluie de cœurs')}
  if(k==='pl'||k==='plc'){zik();if(!mine&&!quiet&&k==='plc'){const x=lists().find(y=>y.u===get('plc'));if(x)toast(`${peer?.name||''} met : ${x.n}`)}}
  if(k==='slow'&&get(k)?.go&&get(k).go!==slowGo.last&&!quiet){slowGo.last=get(k).go;slowGo()}
  if(k==='pause'&&get(k)&&!quiet)toast('Pause douce : on revient au niveau Doux. Prenez votre temps.');
@@ -376,7 +378,7 @@ function push(){ // chacun a ses boîtes (paires ou impaires) pour ne jamais éc
  if((get('let.'+me)||'')!==prep.letter)set('let.'+me,prep.letter);
  mem.set('prep',JSON.stringify(prep));
 }
-function wipeAll(){S={};strokes=[];word=null;log=[];store.set('log','[]');renderLog();for(const g of prep.gifts)g.sent=false;for(const q of prep.quiz)q.done=false}
+function wipeAll(){S={};todo();strokes=[];word=null;log=[];store.set('log','[]');renderLog();for(const g of prep.gifts)g.sent=false;for(const q of prep.quiz)q.done=false}
 function restart(){const l=get('lvl.'+me),pl=own(),pc=get('plc');wipeAll();S.ep={v:Date.now(),n:1,by:me};keep();send('sync',{S,log:[]});set('lvl.'+me,l??0);set('cam.'+me,cam);set('away.'+me,away);if(pl.length)set('pl',pl);if(pc)set('plc',pc);push();tab='soiree';renderGame();toast('Soirée remise à zéro. Tes surprises sont de nouveau cachées.')}
 function prepare(){
  const list=(a,f)=>a.map((x,i)=>h('div',{class:'item'},f(x),h('button',{type:'button','aria-label':'Retirer',onclick:()=>{keepLetter();a.splice(i,1);savePrep();prepare()}},'×')));
@@ -395,16 +397,24 @@ const SONG='67 1.5,69 .5,67 1,64 3,67 1.5,69 .5,67 1,64 3,74 2,74 1,71 3,72 2,72
 let out;function music(){try{if(out){out.disconnect();out=null;return}ac??=new AudioContext();out=ac.createGain();out.gain.value=.11;out.connect(ac.destination);const o0=out;let t=ac.currentTime+.1;for(const n of SONG.split(',')){const[m,b]=n.split(' ').map(Number);for(const[k,v]of[[1,1],[3,.18]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440*2**((m+12-69)/12)*k;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);o.connect(g).connect(o0);o.start(t);o.stop(t+1.9)}t+=b*.55}setTimeout(()=>{if(out===o0)out=null},(t-ac.currentTime+2)*1000)}catch{}}
 function count(k){const m=k==='m';if(m&&$('zik').hidden)$('bzik').click();['3','2','1',m?'Appuie sur ▶':'Santé !'].forEach((x,i)=>setTimeout(()=>{for(const w of[$('wp'),$('wm')])bubble(w,x);ding(i<3?520:1040);if(i===3&&!m)rain('Confettis')},i*1000))}
 
+/* ───────── Demandes reçues : une à la fois, puis une action bien visible chez les deux ───────── */
+const inbox=[],later=[];
+function nextAsk(){
+ if(!inbox.length||$('dlg').open)return;const d=inbox[0],a=(x,c)=>h('button',{class:c,onclick:()=>{inbox.shift();send('reply',{q:d,r:x});info(`« ${d} » : ${x}`);if(x==='Avec plaisir')set('todo',{x:d,who:me});$('dlg').close()}},x);
+ show(`${peer?.name||'L’autre'} te demande…`,h('p',{style:'font-size:20px'},d),h('div',{class:'row'},a('Avec plaisir','on'),a('Plus tard'),a('Je passe')),h('p',{class:'muted'},'Passer est toujours une bonne réponse.'));
+}
+$('dlg').addEventListener('close',()=>setTimeout(nextAsk,150));
+function todo(){const t=get('todo');$('todo').hidden=!t;if(t)$('todo').replaceChildren(h('span',{},t.who===me?`À toi : ${t.x}`:`${nameOf(t.who)} : ${t.x}`),h('button',{onclick:()=>set('todo',null)},'C’est fait !'))}
+
 /* ───────── Réception ───────── */
 const on={
- sync(d){const e=d.S?.ep?.v||0,m=get('ep')||0;if(e<m)return;if(e>m)wipeAll();quiet=true;for(const[k,x]of Object.entries(d.S||{}))apply(k,x);quiet=false;for(const x of d.log||[])addMsg(x);synced=true;push();renderGame()},
+ sync(d){const e=d.S?.ep?.v||0,m=get('ep')||0;if(e<m)return;if(e>m)wipeAll();quiet=true;for(const[k,x]of Object.entries(d.S||{}))apply(k,x);quiet=false;for(const x of d.log||[])addMsg(x);synced=true;push();setTimeout(()=>{for(const x of later.splice(0))send('ask',x)},800);renderGame()},
  count,
  set(d){apply(String(d.k),d.e)},
  chat(m){addMsg(m);ding()},
  react(d){react($('wp'),d)},
  rain(d){if(RAIN[d])rain(d)},
- ask(d){ding(990);const a=(r,c)=>h('button',{class:c,onclick:()=>{send('reply',{q:d,r});info(`« ${d} » : ${r}`);$('dlg').close()}},r);
-  show(`${peer.name} te demande…`,h('p',{style:'font-size:20px'},String(d).slice(0,200)),h('div',{class:'row'},a('Avec plaisir','on'),a('Plus tard'),a('Je passe')),h('p',{class:'muted'},'Passer est toujours une bonne réponse.'));navigator.vibrate?.(120)},
+ ask(d){ding(990);navigator.vibrate?.(120);inbox.push(String(d).slice(0,200));nextAsk()},
  reply(d){info(`« ${d.q} » : ${d.r}`);toast(`${peer.name} : ${d.r}`);ding(700)},
  seg(d){if(Array.isArray(d)){strokes.push(d);line(d)}},
  wipe(){strokes=[];redraw()},
@@ -458,7 +468,7 @@ function addMsg(m){if(!m||log.some(x=>x.id===m.id))return;log.push({id:String(m.
 const info=x=>{log.push({id:uid(),x,t:Date.now()});renderLog()};
 function renderLog(){$('log').replaceChildren(...log.map(m=>h('div',{class:'msg '+(!m.by?'info':m.by===me?'mine':'')},m.x)));$('log').scrollTop=1e9}
 $('fmsg').onsubmit=e=>{e.preventDefault();const x=$('imsg').value.trim();if(!x)return;$('imsg').value='';if(!$('asks').hidden)return ask(x);const m={id:uid(),by:me,x,t:Date.now()};addMsg(m);send('chat',m)};
-function ask(x){if(!here())return toast('Attends que l’autre soit connecté·e.');send('ask',x);info(`Tu demandes : « ${x} »`);toast('Demande envoyée')}
+function ask(x){if(!here()){later.push(x);info(`Demande gardée : « ${x} »`);return toast('Tu es seul·e pour l’instant. Ta demande partira dès l’arrivée de l’autre.')}send('ask',x);info(`Tu demandes : « ${x} »`);toast('Demande envoyée')}
 function renderAsks(){$('asks').replaceChildren(...ASKS.slice(0,level()+1).flatMap((l,i)=>[h('h3',{},LEVELS[i]),...l.map(x=>h('button',{onclick:()=>ask(x)},x))]))}
 function side(a){$('asks').hidden=!a;$('log').hidden=a;$('task').classList.toggle('on',a);$('tchat').classList.toggle('on',!a);$('imsg').placeholder=a?'Ou écris ta propre demande…':'Écris un mot doux…';if(!a)renderLog()}
 $('tchat').onclick=()=>side(false);$('task').onclick=()=>{renderAsks();side(true)};
@@ -468,6 +478,7 @@ function react(win,d){
 }
 function bubble(win,d){const fx=win.querySelector('.fx'),e=h('span',{class:'say'},d);fx.querySelector('.say')?.remove();fx.append(e);setTimeout(()=>e.remove(),3000)}
 function rain(k){if(calm)return toast(k);for(let i=0;i<46;i++)$('rain').append(h('i',{style:`left:${rnd(100)}%;font-size:${20+rnd(30)}px;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*2}s;--dx:${rnd(160)-80}px;--r:${rnd(360)}deg`},pick(RAIN[k])));clearTimeout(rain.t);rain.t=setTimeout(()=>$('rain').replaceChildren(),8500)}
+$('reacts').addEventListener('click',e=>{if(e.target.closest('button')&&!here())toast('Personne n’est encore là pour voir ta réaction.')});
 $('reacts').append(...REACT.map(e=>h('button',{class:'e','aria-label':'Réaction '+e,onclick:()=>{send('react',e);react($('wm'),e)}},e)),...SAY.map(s=>h('button',{onclick:()=>{send('react',s);react($('wm'),s)}},s)),...Object.keys(RAIN).map(k=>h('button',{class:'pine',onclick:()=>{send('rain',k);rain(k)}},k)));
 
 /* ───────── Réglages, pause, Teams ───────── */
@@ -475,7 +486,7 @@ $('bpause').onclick=()=>{set('lvl.'+me,0);set('pause',Date.now())};
 $('bset').onclick=()=>{
  const f=()=>show('Réglages',h('p',{},'Jusqu’où veux-tu aller ce soir ? Les jeux suivent toujours le choix le plus doux des deux.'),
   h('div',{class:'row'},LEVELS.map((l,i)=>h('button',{class:(get('lvl.'+me)??0)===i?'on':'',onclick:()=>{set('lvl.'+me,i);f()}},l))),
-  h('p',{class:'muted'},`Niveau en cours à deux : ${LEVELS[level()]}`),
+  h('p',{class:'muted'},`Niveau en cours à deux : ${LEVELS[level()]}`),h('p',{class:'muted',id:'diag'},`Connexion : ${links.filter(l=>l.up).length+(ntfyUp?1:0)} relais sur 4 joints · ${here()?peer.name+' est là':'l’autre n’est pas là'} · lien direct : ${dc?.readyState==='open'?'oui':'non'}`),
   h('button',{onclick:prepare},'Mes surprises'),h('button',{onclick:()=>copy(invite())},'Copier l’invitation'),h('button',{onclick:()=>show('Tout remettre à zéro ?',h('p',{},'Messages, cadeaux ouverts et parties seront effacés pour vous deux. Les surprises préparées seront cachées de nouveau.'),h('div',{class:'row'},h('button',{class:'on',onclick:()=>{$('dlg').close();restart()}},'Remettre à zéro'),h('button',{onclick:()=>$('dlg').close()},'Annuler')))},'Recommencer la soirée'),
   h('button',{onclick:()=>{log=[];store.set('log','[]');renderLog();toast('Messages effacés sur cet appareil')}},'Effacer mes messages'),
   h('button',{onclick:()=>$('dlg').close()},'Fermer'));f()};
@@ -489,7 +500,7 @@ $('bteams').onclick=()=>{
 };
 /* ───────── Musique : lecteur Apple Music, une liste choisie pour les deux ───────── */
 function apple(u){ // lien de partage → lien du lecteur, ou null
- try{const y=new URL(/src="([^"]+)"/.exec(u)?.[1]||String(u).trim());if(y.protocol!=='https:'||!/^(embed\.|geo\.)?music\.apple\.com$/.test(y.hostname))return null;
+ try{const y=new URL(/https:\/\/[^\s"'<>]+/.exec(String(u))?.[0]||'');if(y.protocol!=='https:'||!/^(embed\.|geo\.)?music\.apple\.com$/.test(y.hostname))return null;
   const m=/^\/([a-z]{2})\/(playlist|album|song)\/(?:([^/]+)\/)?((?:pl\.)?[\w-]+)\/?$/.exec(y.pathname);if(!m)return null;const i=y.searchParams.get('i');
   let n=m[3]||'';try{n=decodeURIComponent(n)}catch{}n=n.replace(/-/g,' ').trim();
   return{src:`https://embed.music.apple.com${y.pathname}${/^\d+$/.test(i||'')?'?i='+i:''}`,n:n?n[0].toUpperCase()+n.slice(1):'Ma playlist'}}catch{return null}
@@ -511,12 +522,21 @@ function zik(){
  if(!c)$('zbox').replaceChildren(h('p',{class:'muted'},'Aucune playlist pour l’instant.'));
  else if(f?.getAttribute('src')!==src)$('zbox').replaceChildren(h('iframe',{src,title:'Lecteur Apple Music',allow:'autoplay *; encrypted-media *; fullscreen *; clipboard-write',referrerpolicy:'strict-origin-when-cross-origin',sandbox:'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation'}));
 }
+async function findSongs(q){ // catalogue Apple, boutique du Canada
+ const r=await fetch('https://itunes.apple.com/search?media=music&entity=song&country=ca&limit=8&term='+encodeURIComponent(q));if(!r.ok)throw 0;
+ return(await r.json()).results.map(x=>({n:`${x.trackName} · ${x.artistName}`.slice(0,90),u:apple(x.trackViewUrl)?.src})).filter(x=>x.u);
+}
+const play=x=>{if(!lists().some(y=>y.u===x.u))set('pl',[...own().slice(-19),{u:x.u,n:x.n}]);set('plc',x.u)};
+async function searchIn(box,q,done){
+ box.replaceChildren(h('p',{},'Je cherche…'));let l;try{l=await findSongs(q)}catch{l=null}
+ box.replaceChildren(...(l?.length?l.map(x=>h('button',{type:'button',style:'text-align:left',onclick:()=>done(x)},x.n)):[h('p',{},l?'Aucune chanson trouvée. Essaie avec le nom de l’artiste.':'La recherche ne répond pas. Réessaie dans un instant.')]));
+}
 function addList(){
  show('Mes playlists Apple Music',...own().map(x=>h('div',{class:'item'},x.n,h('button',{'aria-label':'Retirer '+x.n,onclick:()=>{set('pl',own().filter(y=>y.u!==x.u));addList()}},'×'))),
-  h('form',{class:'row',onsubmit:e=>{e.preventDefault();const u=$('zu').value.trim(),a=apple(u);if(!a)return toast(/library/.test(u)?'Ce lien est privé. Dans Musique : Partager la playlist, puis Copier le lien.':'Colle un lien music.apple.com de playlist, d’album ou de chanson.');
+  h('form',{class:'row',onsubmit:e=>{e.preventDefault();const u=$('zu').value.trim(),a=apple(u);if(!a){if(/library/.test(u))return toast('Ce lien est privé. Dans Musique : Partager la playlist, puis Copier le lien.');if(/https?:|www\./.test(u))return toast('Colle un lien music.apple.com de playlist, d’album ou de chanson.');if(u)searchIn($('zres'),u,x=>{play(x);$('dlg').close();toast('Dans le lecteur : '+x.n)});return}
    const n=$('zn').value.trim()||a.n,l=own().filter(x=>x.u!==a.src);if(l.length>=20)return toast('Vingt listes au maximum.');set('pl',[...l,{u:a.src,n}]);if(!get('plc'))set('plc',a.src);toast('Playlist ajoutée');addList()}},
-   h('input',{id:'zu',placeholder:'https://music.apple.com/…','aria-label':'Lien de la playlist',autocomplete:'off'}),h('input',{id:'zn',class:'grow',maxlength:60,placeholder:'Nom (facultatif) : Pour danser','aria-label':'Nom de la playlist',autocomplete:'off'}),h('button',{class:'on'},'Ajouter')),
-  h('p',{class:'muted'},'Dans l’app Musique : ouvre la playlist, touche … puis Partager, et copie le lien. Pour entendre les chansons au complet, chacun se connecte à son abonnement Apple Music dans le lecteur ; sinon, ce sont des extraits.'),
+   h('input',{id:'zu',placeholder:'Titre, artiste ou lien Apple Music','aria-label':'Titre, artiste ou lien Apple Music',autocomplete:'off'}),h('input',{id:'zn',class:'grow',maxlength:60,placeholder:'Nom de la playlist (facultatif)','aria-label':'Nom de la playlist',autocomplete:'off'}),h('button',{class:'on'},'Chercher ou ajouter')),h('div',{id:'zres',style:'display:grid;gap:6px'}),
+  h('p',{class:'muted'},'Pour une playlist à toi, dans l’app Musique : ouvre la playlist, touche … puis Partager, et copie le lien. Pour entendre les chansons au complet, chacun se connecte à son abonnement Apple Music dans le lecteur ; sinon, ce sont des extraits.'),
   h('button',{onclick:()=>$('dlg').close()},'Fermer'));
 }
 $('bzik').onclick=()=>{const small=innerWidth<=1000&&$('app').dataset.t!=='chat';if(small)$('nav').querySelector('[data-t=chat]').click();$('zik').hidden=small?false:!$('zik').hidden;$('bzik').classList.toggle('on',!$('zik').hidden);zik()};
@@ -629,8 +649,9 @@ const GAMES={
    g&&h('p',{style:'text-align:center;font-weight:700'},w==='='?'Égalité ! Un baiser chacun 💋':w?`${nameOf(g.p[w])} gagne !${g.stake?` ${nameOf(g.p[1-w])} doit : ${g.stake}`:''}`:g.p[g.turn]===me?'À toi de jouer':`Au tour de ${nameOf(g.p[g.turn])}`),
    h('button',{class:'main',onclick:start},g?'Nouvelle partie':'Commencer')]}],
  slow:['Le slow',()=>{const s=get('slow');return[h('h2',{},'Le slow à distance'),h('p',{},'Choisissez votre chanson, lancez-la chacun de votre côté au même moment, et dansez devant la caméra.'),
-  h('form',{class:'row',onsubmit:e=>{e.preventDefault();const x=$('song').value.trim();if(x)set('slow',{song:x,id:uid()})}},h('input',{id:'song',class:'grow',maxlength:80,value:s?.song||'',placeholder:'Le titre de votre chanson…','aria-label':'Chanson'}),h('button',{},'Choisir')),
-  s?.song&&h('p',{},'Notre chanson : ',h('a',{href:'https://music.apple.com/ca/search?term='+encodeURIComponent(s.song),target:'_blank',rel:'noopener',style:'color:var(--candle)'},s.song+' sur Apple Music')),
+  h('form',{class:'row',onsubmit:e=>{e.preventDefault();const q=$('song').value.trim();if(q)searchIn($('sres'),q,x=>{play(x);set('slow',{song:x.n,id:uid()})})}},h('input',{id:'song',class:'grow',maxlength:80,placeholder:'Titre et artiste…',autocomplete:'off','aria-label':'Chanson'}),h('button',{class:'pine'},'Chercher')),
+  h('div',{id:'sres',style:'display:grid;gap:6px'}),
+  s?.song&&h('div',{class:'card'},s.song,h('small',{},'Elle est dans le lecteur, bouton Musique')),
   h('button',{class:'main',onclick:()=>set('slow',{...(s||{}),go:uid()})},'3, 2, 1… on lance la musique')]}],
  regard:['Le regard',()=>{const g=get('stare'),dare=g?.lost&&g.dare;return[h('h2',{},'Le minuteur du regard'),h('p',{},'Regardez-vous dans les yeux à la caméra, sans rire et sans détourner le regard. Le premier qui craque a un gage.'),lvlLine(),
   h('div',{class:'card',style:'text-align:center;font-size:32px'},h('span',{id:'stt'},g?'':'Prêts ?'),g?.lost&&h('div',{},`${nameOf(g.lost)} a craqué après ${g.secs} s !`),dare&&h('small',{},'Gage : '+dare)),
@@ -699,7 +720,7 @@ $('enter').onsubmit=async e=>{
  e.preventDefault();if(!crypto.subtle){$('homeerr').textContent='Ouvre cette page en https, ou dans Chrome ou Edge.';return}
  $('go').disabled=true;name=$('fname').value.trim();const code=$('fcode').value.trim();mem.set('name',name);mem.set('code',code);
  await derive(code);away=false;try{S=JSON.parse(mem.get(`S:${topic}:${me}`)||'{}')||{}}catch{S={}}
- ready=true;set('away.'+me,away);set('cam.'+me,false);$('home').hidden=true;$('app').hidden=false;ding();tab='soiree';connect();renderLog();renderAsks();renderGame();paint();
+ ready=true;todo();set('away.'+me,away);set('cam.'+me,false);$('home').hidden=true;$('app').hidden=false;ding();tab='soiree';connect();renderLog();renderAsks();renderGame();paint();
  if(!log.length)info('Choisis ton niveau dans Réglages. Chaque demande peut être refusée, et Pause ramène tout au doux.');
 };
 addEventListener('beforeunload',e=>{if(ready&&here())e.preventDefault()});
