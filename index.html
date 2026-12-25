@@ -34,7 +34,9 @@ label{display:block;font-weight:600;margin-bottom:6px}
 /* accueil */
 #home{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 #home .art{background:#17233f;display:flex}
-#home .art svg{width:100%;height:100%;min-height:260px;display:block}
+#home .art{overflow:hidden}
+#home .art img{width:100%;height:100%;min-height:260px;display:block;object-fit:cover;object-position:center 35%;animation:kb 30s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.1)}}
 #home form{align-self:center;padding:32px clamp(20px,5vw,72px);display:grid;gap:18px;max-width:620px}
 #home h1{font-size:clamp(34px,4.4vw,52px)}
 @media(max-width:800px){#home{grid-template-columns:minmax(0,1fr);grid-template-rows:34vh auto}#home form{padding-block:22px}}
@@ -48,7 +50,7 @@ header h1{font-size:21px;margin-right:auto}
 .windows{flex:1;display:grid;grid-template-rows:minmax(170px,1.7fr) minmax(110px,1fr);gap:22px;position:relative;min-height:0}
 .win{position:relative;border:7px solid #f5e3c8;border-radius:90px 90px 6px 6px;background:#e79a45;box-shadow:0 7px 0 -1px #fff;overflow:hidden}
 .win.me{border-radius:60px 60px 6px 6px}
-.win video,.win svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.win video,.win svg,.win .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .win.me video{transform:scaleX(-1)}
 .win .name{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 6px;font-weight:700;background:linear-gradient(transparent,#1a0710d9);z-index:2}
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
@@ -104,7 +106,7 @@ header h1{font-size:21px;margin-right:auto}
 .steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .steps button{padding:4px;font-size:14px;line-height:1.15;background:var(--deep);color:var(--soft)}
 .steps .done{background:var(--pine);color:var(--cream)}.steps .on{background:var(--cream);color:var(--wine)}
-.scene{border-radius:20px;overflow:hidden;background:#17233f}.scene svg{display:block;width:100%;height:clamp(190px,36vh,340px)}
+.scene{border-radius:20px;overflow:hidden;background:#17233f}.scene img{display:block;width:100%;height:clamp(200px,40vh,380px);object-fit:cover;transition:filter 1.5s}.scene.dim img{filter:brightness(.45) saturate(.5)}.scene.half img{filter:brightness(.75)}.scene svg{display:block;width:100%;height:clamp(190px,36vh,340px)}
 .bulb{opacity:.22;transition:opacity 1.2s}.half .bulb:nth-of-type(2n){opacity:1}.lit .bulb{opacity:1;animation:tw 2.4s ease-in-out infinite alternate}.lit .bulb:nth-of-type(3n){animation-delay:-1.3s}
 .glow{opacity:0;transition:opacity 1.8s}.lit .glow{opacity:.55}
 @keyframes tw{from{opacity:.55}to{opacity:1}}
@@ -169,19 +171,8 @@ dialog .muted{color:#7c3a4c}
 
 <main id="home">
  <div class="art" aria-hidden="true">
-  <svg viewBox="0 0 700 800" preserveAspectRatio="xMidYMid slice">
-   <rect width="700" height="800" fill="#17233f"/><circle cx="350" cy="130" r="54" fill="#fff0da"/>
-   <g fill="#fff" id="stars"></g>
-   <path d="M0 610c120-70 230-60 350-10s240 30 350-30v230H0z" fill="#dfe8f5"/>
-   <path d="M232 200h34v70h-34z" fill="#6d1c36"/><path d="M228 192h42v14h-42z" fill="#fff"/><g fill="#dfe8f5" opacity=".5"><circle cx="252" cy="168" r="13"/><circle cx="266" cy="140" r="17"/><circle cx="288" cy="106" r="22"/></g><g fill="#14382f"><path d="M350 470l-52 200h104z"/><path d="M-6 500l-40 180H40zM706 480l-50 200h90z"/></g><path d="M350 470l-15 58 15-10 15 10z" fill="#fff"/><path d="M30 330l140-120 140 120v330H30z" fill="#8c2d45"/><path d="M12 340l158-140 158 140-14 18-144-122L26 358z" fill="#fff"/>
-   <path d="M390 370l140-120 140 120v290H390z" fill="#1d5c48"/><path d="M372 380l158-140 158 140-14 18-144-122-144 122z" fill="#fff"/>
-   <svg x="100" y="370" width="140" height="180"><rect width="140" height="180" rx="66" fill="#f5e3c8"/><svg x="9" y="9" width="122" height="171"><clipPath id="c1"><path d="M0 171V60a61 60 0 01122 0v111z"/></clipPath><use href="#maison" clip-path="url(#c1)" width="122" height="171"/></svg></svg>
-   <svg x="460" y="405" width="140" height="180"><rect width="140" height="180" rx="66" fill="#f5e3c8"/><svg x="9" y="9" width="122" height="171"><use href="#voyage" clip-path="url(#c1)" width="122" height="171"/></svg></svg>
-   <path d="M170 360C230 470 470 500 530 395" fill="none" stroke="#0d1426" stroke-width="4"/>
-   <g fill="#ffb454" class="gl"><circle class="twk" cx="205" cy="405" r="9"/><circle cx="300" cy="455" r="9"/><circle class="twk" cx="410" cy="462" r="9"/><circle cx="500" cy="428" r="9"/></g><g fill="#ff6f91"><circle cx="250" cy="435" r="9"/><circle class="twk" cx="355" cy="464" r="9"/><circle cx="458" cy="450" r="9"/></g>
-   <g><path d="M36 560h48v100H36zM616 570h48v90h-48z" fill="#2b0a16"/><circle cx="60" cy="592" r="13" fill="none" stroke="#2b7a60" stroke-width="7"/><circle cx="640" cy="600" r="13" fill="none" stroke="#2b7a60" stroke-width="7"/><path d="M54 604l6-5 6 5v9l-6-4-6 4zM634 612l6-5 6 5v9l-6-4-6 4z" fill="#ff6f91"/><path d="M98 556q36-18 72-2t72-2v14H98zM458 591q36-18 72-2t72-2v14H458z" fill="#fff"/></g>
-   <path d="M0 690c150-60 300-40 420 0s200 20 280-10v120H0z" fill="#fff"/>
-  </svg>
+  <img src="chalets.webp" alt="">
+  <svg hidden><g id="stars"></g></svg>
  </div>
  <form id="enter">
   <h1>De ma fenêtre à la tienne</h1>
@@ -189,7 +180,6 @@ dialog .muted{color:#7c3a4c}
   <div><label for="fname">Ton prénom ou petit nom</label><input id="fname" required maxlength="20" autocomplete="off"></div>
   <div><label for="fcode">Code secret de votre soirée</label><input id="fcode" required minlength="12" maxlength="60" autocomplete="off" spellcheck="false">
   <p class="muted" id="codehelp" style="margin-top:6px"></p></div>
-  <label class="check"><input type="checkbox" id="faway">Je suis en déplacement pour la soirée</label>
   <div class="row"><button class="main" id="go">Entrer</button><button type="button" class="pine" id="bprep">Préparer mes surprises</button><button type="button" id="copy">Copier l’invitation</button></div>
   <p class="muted" id="homeerr" role="status"></p>
  </form>
@@ -202,8 +192,8 @@ dialog .muted{color:#7c3a4c}
  </header>
  <section id="stage" aria-label="Visio">
   <div class="windows">
-   <div class="win" id="wp"><svg><use id="sp" href="#maison"/></svg><button class="full" id="bfull">Agrandir</button><video id="vp" autoplay playsinline hidden></video><div class="name" id="np">En attente…</div><div class="fx"></div></div>
-   <div class="win me" id="wm"><svg><use id="sm" href="#voyage"/></svg><video id="vm" autoplay playsinline muted hidden></video><div class="name" id="nm"></div><div class="fx"></div></div>
+   <div class="win" id="wp"><img class="bgimg" id="sp" src="elle.webp" alt=""><button class="full" id="bfull">Agrandir</button><video id="vp" autoplay playsinline hidden></video><div class="name" id="np">En attente…</div><div class="fx"></div></div>
+   <div class="win me" id="wm"><img class="bgimg" id="sm" src="moi.webp" alt=""><video id="vm" autoplay playsinline muted hidden></video><div class="name" id="nm"></div><div class="fx"></div></div>
   </div>
   <div class="reacts" id="reacts"></div>
  </section>
@@ -225,8 +215,8 @@ dialog .muted{color:#7c3a4c}
 'use strict';
 /* ───────── Contenu : modifie librement ces listes ───────── */
 const LEVELS=['Doux','Coquin','Épicé'];
-const REACT=['❤️','😘','😂','🔥','🥵','😈','😳','🥰','👏','🎄'];
-const SAY=['Oh là là !','Encore !','J’ai chaud…','Tu me manques','Coquin·e !','Je t’aime'];
+const REACT=['❤️','🤗','😘','💋','😚','🥰','😏','💆','👀','🛏️','🔥','🥵','😈','😳','😂','👏','🎄'];
+const SAY=['Oh là là !','Encore !','J’ai chaud…','Tu me manques','Coquin·e !','Je t’aime','Un câlin pour toi','Un gros baiser','Ma main dans tes cheveux','Un bec dans le cou','Viens sous les couvertures','Je te déshabille du regard','J’irais plus loin…'];
 const RAIN={'Pluie de cœurs':['❤️','💕','💋'],'Neige':['❄️','❅','✨'],'Confettis':['🎉','🎁','⭐']};
 const ASKS=[[ // demandes : [doux, coquin, épicé]
  'Fais-moi ton plus beau sourire','Envoie-moi un bisou à la caméra','Dis-moi « je t’aime » lentement','Montre-moi ce que tu vois de ta fenêtre','Trinque avec moi','Chante-moi un bout d’une chanson de Noël','Ferme les yeux et écoute-moi une minute'],[
@@ -340,7 +330,7 @@ function paint(){
  if(!ready)return;const net=links.some(l=>l.up)||ntfyUp||dc?.readyState==='open';
  $('status').textContent=here()?(dc?.readyState==='open'?'Ensemble, lien direct':'Ensemble'):net?'En attente de l’autre…':'Connexion…';
  $('np').textContent=here()?peer.name:peer?`${peer.name} s’est éloigné·e…`:'En attente…';
- $('nm').textContent=name;$('sm').setAttribute('href',away?'#voyage':'#maison');$('sp').setAttribute('href',peer&&get('away.'+peer.id)?'#voyage':'#maison');
+ $('nm').textContent=name;
  const st=peer&&get('cam.'+peer.id);const live=st&&here()&&pc?.connectionState==='connected'&&$('vp').srcObject;$('vp').hidden=!live;
  $('vm').hidden=!(cam&&stream);
  $('bcam').textContent=cam?'Fermer le rideau':'Caméra';$('bcam').className=cam?'pine':'';
@@ -518,20 +508,27 @@ function win4(b){for(let i=0;i<42;i++)if(b[i]!=='.')for(const[dx,dy]of[[1,0],[0,
 const together=t=>set('goto',{tab:t,id:uid()});
 const ns=(m,cls='')=>{const d=h('div',{class:'scene '+cls,'aria-hidden':'true'});d.innerHTML=m;return d}; // dessins fixes seulement, jamais de texte reçu
 const spots=[[300,96],[272,132],[326,140],[252,170],[300,176],[346,182],[232,214],[282,220],[330,214],[372,226],[216,256],[262,262],[312,258],[356,266],[396,262]];
-const TREE=`<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMax slice"><rect width="600" height="340" fill="#17233f"/><circle class="glow" cx="300" cy="180" r="175" fill="#d9772c"/><path d="M0 292q150-34 300-14t300-14v76H0z" fill="#dfe8f5"/><path d="M300 52l-62 82h28l-54 62h34l-62 86h232l-62-86h34l-54-62h28z" fill="#1d5c48"/><path d="M300 52l-62 82h62zM300 134h-34l-54 62h88zM300 196h-54l-62 86h116z" fill="#2b7a60"/><path d="M286 282h28v28h-28z" fill="#6b3a1e"/>${spots.map(([x,y],i)=>`<circle class="bulb" cx="${x}" cy="${y}" r="7" fill="${['#ffe08a','#ff6f91','#ffb454'][i%3]}"/>`).join('')}<path class="bulb" d="M300 22l9 21 23 2-17 15 5 23-20-12-20 12 5-23-17-15 23-2z" fill="#fff0da"/><path d="M120 268h50v44h-50z" fill="#b3304f"/><path d="M141 268h8v44h-8z" fill="#ffb454"/><path d="M424 262h64v50h-64z" fill="#33508f"/><path d="M452 262h8v50h-8z" fill="#fff0da"/><path d="M180 286h34v26h-34z" fill="#ffb454"/></svg>`;
-const TOAST=`<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"><rect width="600" height="340" fill="#6d1c36"/><circle cx="300" cy="150" r="130" fill="#8c2d45"/><g transform="rotate(14 230 180)"><path d="M196 60h68l-10 92q-24 26-48 0z" fill="#fff0da" opacity=".35"/><path d="M200 92h60l-7 58q-23 24-46 0z" fill="#ffb454"/><path d="M227 164h6v92h-6zM202 254h56v8h-56z" fill="#fff0da"/></g><g transform="rotate(-14 370 180)"><path d="M336 60h68l-10 92q-24 26-48 0z" fill="#fff0da" opacity=".35"/><path d="M340 92h60l-7 58q-23 24-46 0z" fill="#ff8fa8"/><path d="M367 164h6v92h-6zM342 254h56v8h-56z" fill="#fff0da"/></g><g fill="#fff0da"><circle class="twk" cx="236" cy="110" r="4"/><circle class="twk" cx="250" cy="136" r="3"/><circle class="twk" cx="352" cy="118" r="4"/><circle class="twk" cx="366" cy="142" r="3"/></g><path d="M300 34v-22M272 42l-12-18M328 42l12-18" stroke="#ffe08a" stroke-width="6" stroke-linecap="round"/></svg>`;
-const NEAR=`<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"><rect width="600" height="340" fill="#360a19"/><circle cx="430" cy="150" r="150" fill="#6d1c36"/><circle cx="430" cy="140" r="80" fill="#a8432f"/><path d="M0 262q150-40 300-10t300-14v102H0z" fill="#8c2d45"/><path d="M0 292q150-30 300 0t300-12v60H0z" fill="#6d1c36"/><path d="M406 146h48v112h-48z" fill="#fff0da"/><path class="twk" d="M430 142c-24-24 2-38 0-66 28 26 22 52 0 66z" fill="#ffb454"/><g fill="#fff0da"><rect x="150" y="190" width="70" height="70" rx="14" transform="rotate(-12 185 225)"/><rect x="246" y="206" width="62" height="62" rx="13" transform="rotate(10 277 237)"/></g><g fill="#b3304f"><path d="M184 246l-20-20q-8-14 6-19 9-2 14 8 5-10 14-8 14 5 6 19z"/><circle cx="264" cy="224" r="6"/><circle cx="290" cy="252" r="6"/><circle cx="277" cy="238" r="6"/></g><path d="M40 300c60-70 90 20 140-20s60-30 90 20 80 10 130-14" fill="none" stroke="#ff6f91" stroke-width="13" stroke-linecap="round"/></svg>`;
-const MAIL=`<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice"><rect width="600" height="340" fill="#1d5c48"/><path d="M0 300q140-60 300-20t300-20v80H0z" fill="#dfe8f5"/><g transform="rotate(-5 300 170)"><path d="M160 80h280v180H160z" fill="#fff0da"/><path d="M160 260l110-96h60l110 96z" fill="#f3d9b8"/><path d="M160 80l140 116L440 80z" fill="#ffe6c4" stroke="#e3bd92" stroke-width="3"/><circle cx="300" cy="186" r="30" fill="#b3304f"/><path d="M300 204l-16-16q-7-11 5-15 7-2 11 6 4-8 11-6 12 4 5 15z" fill="#fff0da"/></g></svg>`;
+const TREE=`<img src="elle.webp" alt="">`;
+const TOAST=`<img src="coquin.webp" alt="">`;
+const NEAR=`<img src="moi.webp" alt="">`;
+const MAIL=`<img src="partage.jpg" alt="">`;
+const GIFTS=`<img src="cadeaux.webp" alt="">`;
 const ACTS=[
- ['Le sapin','Allumons le sapin','Tamisez les lumières, servez-vous à boire, installez-vous. Le sapin ne s’allume que si vous appuyez tous les deux.',()=>{const n=(get('tree.'+me)?1:0)+(peer&&get('tree.'+peer.id)?1:0);return[ns(TREE,n===2?'lit':n?'half':''),h('button',{class:'main',disabled:!!get('tree.'+me),onclick:()=>set('tree.'+me,true)},n===2?'Il brille pour nous deux':get('tree.'+me)?`On attend ${peer?.name||'l’autre'}…`:'Allumer le sapin')]}],
+ ['Le sapin','Allumons le sapin','Tamisez les lumières, servez-vous à boire, installez-vous. Le sapin ne s’allume que si vous appuyez tous les deux.',()=>{const n=(get('tree.'+me)?1:0)+(peer&&get('tree.'+peer.id)?1:0);return[ns(TREE,n===2?'lit':n?'half':'dim'),h('button',{class:'main',disabled:!!get('tree.'+me),onclick:()=>set('tree.'+me,true)},n===2?'Il brille pour nous deux':get('tree.'+me)?`On attend ${peer?.name||'l’autre'}…`:'Allumer le sapin')]}],
  ['Le toast','Un toast à nous deux','Chacun raconte son plus beau moment à deux de l’année. Ensuite, on lève son verre en même temps.',()=>[ns(TOAST),h('button',{class:'main',onclick:()=>{send('count',0);count()}},'3, 2, 1… Santé !')]],
- ['Se retrouver','Est-ce que tu me connais ?','On se redécouvre : tes propres questions d’abord, puis les choix secrets.',()=>[h('div',{class:'two'},['connais','pref','qui','dessin'].map(launch))]],
- ['Les surprises','Sous le sapin','Des boîtes préparées par vous, et d’autres laissées par le hasard. Ouvrez-les à tour de rôle.',()=>[ns(TREE,'lit'),launch('cadeaux')]],
- ['Plus près','Un peu plus près','La soirée avance, la bougie est allumée. Choisissez chacun votre niveau dans Réglages : c’est toujours le plus doux des deux qui compte.',()=>[ns(NEAR),lvlLine(),h('div',{class:'two'},['verite','des','roue','quatre'].map(launch))]],
+ ['Se retrouver','Est-ce que tu me connais ?','On se redécouvre : tes propres questions d’abord, puis les choix secrets.',()=>[h('div',{class:'two'},['connais','questions','pref','qui','dessin'].map(launch))]],
+ ['Les surprises','Sous le sapin','Des boîtes préparées par vous, et d’autres laissées par le hasard. Ouvrez-les à tour de rôle.',()=>[ns(GIFTS),launch('cadeaux')]],
+ ['Plus près','Un peu plus près','La soirée avance, la bougie est allumée. Choisissez chacun votre niveau dans Réglages : c’est toujours le plus doux des deux qui compte.',()=>[ns(NEAR),lvlLine(),h('div',{class:'two'},['verite','des','strip','roue','quatre'].map(launch))]],
  ['La lettre','Pour finir, une lettre','Quand vous serez prêts tous les deux, les lettres s’ouvriront ensemble. Lisez-les à voix haute.',()=>{if(both('lok')){const l=[[name,get('let.'+me)],[peer.name,get('let.'+peer.id)]].filter(x=>x[1]);return[...(l.length?l.map(([n,x])=>h('div',{},h('h3',{style:'margin-bottom:8px'},'De '+n),h('div',{class:'letter'},x))):[h('p',{},'Personne n’a écrit de lettre… alors dites-la de vive voix.')]),h('button',{onclick:music},'Douce nuit')]}
    return[ns(MAIL),h('div',{class:'row'},h('button',{class:'main',disabled:!!get('lok.'+me),onclick:()=>set('lok.'+me,true)},get('lok.'+me)?`On attend ${peer?.name||'l’autre'}…`:'Je suis prêt·e, on ouvre'),!get('lok.'+me)&&h('button',{onclick:prepare},prep.letter?'Relire ma lettre':'Écrire ma lettre'))]}]
 ];
 const launch=t=>h('button',{class:'pine',onclick:()=>together(t)},GAMES[t][0]);
+const QZ={
+k:['Me connais-tu vraiment ?',["Quelle est ma couleur préférée ?","C'est quoi mon plat réconfort ?","Qu'est-ce qui me fait rire à coup sûr ?","C'est quoi ma plus grande peur ?","Quel rêve j'aimerais qu'on réalise un jour ?","Mon chanteur ou ma chanteuse préférée ?","Comment je prends mon café ?","Qu'est-ce qui me met de mauvaise humeur le plus vite ?","Mon souvenir d'enfance préféré ?","Où je partirais en voyage demain matin ?","Ma série ou mon film doudou ?","Le mot que je dis tout le temps ?","Mon moment préféré de la journée ?","Qu'est-ce que je commanderais au resto sans regarder le menu ?"]],
+g:['Gênantes',["C'est quoi la première chose que t'as remarquée chez moi ?","T'as déjà relu nos vieux textos en cachette ?","Qu'est-ce que t'as jamais osé me dire ?","Ton pire moment de gêne devant moi ?","C'est quoi le surnom que tu me donnes dans ta tête ?","Le rêve le plus bizarre que t'as fait avec moi dedans ?","T'as déjà été jalouse sans me le dire ? De qui ?","Le message que t'as écrit puis effacé avant de me l'envoyer ?","Ta pire habitude que personne connaît ?","Qu'est-ce qui te fait rougir le plus vite ?","T'as déjà regardé mes photos longtemps quand j'étais pas là ?","Un secret que tu m'as jamais dit et que tu pourrais me dire ce soir ?"]],
+s:['Sexy',["Qu'est-ce que tu portes, là, maintenant ?","Où est-ce que t'aimes le plus que je t'embrasse ?","C'est quoi ta partie préférée de mon corps ?","Le souvenir de nous deux qui te donne chaud ?","Décris-moi le baiser parfait.","Si j'étais là ce soir, je commencerais par où ?","Quelle odeur de moi te manque le plus ?","Une caresse que t'adores ?","Mes mains, ma bouche ou mes yeux ?","Lumière tamisée ou noir total ?","Quelle tenue tu voudrais me voir porter ?"]],
+o:['Osées 🔥',["Ton fantasme que tu m'as jamais avoué ?","L'endroit le plus risqué où t'aimerais qu'on se retrouve ?","Qu'est-ce que t'aimerais que j'ose avec toi ?","Plutôt doux et lent, ou passionné et sans retenue ?","Un jeu que t'aimerais qu'on essaie ?","Qu'est-ce que tu voudrais que je te murmure à l'oreille ?","Une chambre d'hôtel juste à nous ce soir : la première chose que tu fais ?","Qu'est-ce qui t'allume le plus vite chez moi ?","Une règle pour notre prochaine nuit ensemble ?","Massage, bain, ou on va droit au but ?","Le moment où t'as eu le plus envie de moi ?","Qu'est-ce que tu me ferais si j'étais à côté de toi, là ?"]]};
+const qused={};const pickQ=k=>{const l=QZ[k][1];qused[k]??=[];let f=l.filter(x=>!qused[k].includes(x));if(!f.length){qused[k]=[];f=l}const x=pick(f);qused[k].push(x);return x};
 const GAMES={
  soiree:['Notre soirée',()=>{const a=Math.min(5,Math.max(0,get('acte')|0)),A=ACTS[a];return[
   h('div',{class:'steps'},ACTS.map((x,i)=>h('button',{class:i===a?'on':i<a?'done':'','aria-current':i===a?'step':false,onclick:()=>set('acte',i)},x[0]))),
@@ -549,6 +546,15 @@ const GAMES={
   return[h('h2',{},'Action ou vérité'),lvlLine(),h('div',{class:'card'},t?.open?[t.text,h('small',{},`${t.kind} pour ${nameOf(turn)}`)]:[mine?`À toi, ${name}`:`Au tour de ${nameOf(turn)}`]),
    mine?h('div',{class:'row'},t?.open?[h('button',{class:'main',onclick:()=>{send('rain','Confettis');rain('Confettis');set('av',{turn:other(me)||me})}},'C’est fait !'),h('button',{onclick:()=>go(t.kind,t.kind==='Vérité'?TRUTH:DARE)},'Une autre'),h('button',{onclick:()=>set('av',{turn:other(me)||me})},'Je passe')]:[h('button',{class:'main grow',onclick:()=>go('Vérité',TRUTH)},'Vérité'),h('button',{class:'pine grow',onclick:()=>go('Action',DARE)},'Action')]):h('p',{},'Regarde, écoute et réagis…')]}],
  des:['Dés coquins',()=>{const d=get('dice');return[h('h2',{},'Dés coquins'),h('p',{},'Un geste, un endroit, une façon de faire. Celui qui lance s’exécute… ou passe les dés.'),lvlLine(),h('div',{class:'dice'+(d&&Date.now()-d.t<700?' shake':'')},[0,1,2].map(i=>h('div',{},d?d.r[i]:'?'))),d&&h('p',{},`Lancé par ${nameOf(d.by)}`),h('button',{class:'main',onclick:()=>{const L=DICE[level()];set('dice',{r:[pick(L[0]),pick(L[1]),pick(TIMES)],by:me,t:Date.now()})}},'Lancer les dés')]}],
+ questions:['Questions à piger',()=>{const q=get('qz');return[h('h2',{},'À toi de piger'),h('p',{},'Choisis une catégorie. Pas de compteur, pas de limite, pas le droit de passer.'),
+  h('div',{class:'row'},Object.entries(QZ).map(([k,v])=>h('button',{class:q?.c===k?'on':'',onclick:()=>set('qz',{c:k,text:pickQ(k),by:me,id:uid()})},v[0]))),
+  h('div',{class:'card'},q?[q.text,h('small',{},`${QZ[q.c][0]} · pigée par ${nameOf(q.by)}`)]:['Choisis une catégorie pour piger ta première question…']),
+  q&&h('button',{class:'main',onclick:()=>set('qz',{...q,text:pickQ(q.c),by:me,id:uid()})},'Une autre question')]}],
+ strip:['Strip dés',()=>{const d=get('strip'),F=['⚀','⚁','⚂','⚃','⚄','⚅'];return[h('h2',{},'Strip dés'),h('p',{},'Chacun a son dé. Le plus petit chiffre enlève un morceau de vêtement. Égalité ? Un baiser.'),
+  h('div',{class:'dice'+(d&&Date.now()-d.t<700?' shake':'')},d?[h('div',{},F[d.a]),h('div',{},F[d.b])]:[h('div',{},'?'),h('div',{},'?')]),
+  d&&h('p',{style:'text-align:center;font-weight:700'},d.a===d.b?'Égalité : un baiser 💋':`${nameOf(d.a<d.b?d.by:other(d.by))} enlève un morceau 😏`),
+  d&&h('p',{class:'muted',style:'text-align:center'},`${nameOf(d.by)} : ${d.a+1} · ${nameOf(other(d.by))} : ${d.b+1}`),
+  h('button',{class:'main',onclick:()=>{if(!peer)return toast('Il faut être deux !');set('strip',{a:rnd(6),b:rnd(6),by:me,t:Date.now(),id:uid()})}},'Lancer les dés')]}],
  cadeaux:['Cadeaux',()=>{const box=Array.from({length:12},(_,i)=>i);return[h('h2',{},'Sous le sapin'),h('p',{},'Cache des mots doux ou des gages dans les boîtes, puis ouvrez-les chacun votre tour.'),lvlLine(),
   h('form',{class:'row',onsubmit:e=>{e.preventDefault();const f=$('hide'),x=f.value.trim(),free=box.filter(i=>!get('hid.'+i)&&!get('open.'+i));if(!x)return;if(!free.length)return toast('Toutes les boîtes sont prises.');f.value='';set('hid.'+pick(free),{text:x,by:me,from:name})}},h('input',{id:'hide',class:'grow',maxlength:200,placeholder:'Écris une surprise à cacher…','aria-label':'Surprise à cacher'}),h('button',{class:'pine'},'Cacher')),
   h('div',{class:'gifts'},box.map(i=>{const o=get('open.'+i),d=get('hid.'+i);return h('button',{class:'gift'+(o?' open':''),'aria-label':`Cadeau ${i+1}`,onclick:()=>{if(o)return gift(o);if(d?.by===me)return toast('C’est ta surprise : laisse l’autre l’ouvrir.');const g=d?{text:d.text,from:d.from,by:me}:{text:draw('gift',GIFT),by:me};set('open.'+i,g);gift(g)}},o?'Ouvert':h('b',{},d?`de ${d.from}`:i+1))})),
@@ -595,13 +601,13 @@ const invite=()=>{const c=$('fcode').value.trim();return web?`${location.origin}
 let hash='';try{hash=decodeURIComponent(location.hash.slice(1))}catch{}
 $('fcode').value=hash||mem.get('code')||gen();mem.set('code',$('fcode').value);$('fcode').onchange=()=>mem.set('code',$('fcode').value.trim());$('fname').onchange=()=>mem.set('name',$('fname').value.trim());$('fname').value=mem.get('name')||'';
 $('codehelp').textContent=hash?'Code reçu avec ton invitation : rien à changer.':web?'Garde ce code et envoie l’invitation, ou remplace-le par celui que tu as reçu.':'Un seul code pour vous deux : envoie celui-ci, ou colle celui que tu as reçu.';
-$('faway').checked=!!mem.get('away');$('faway').onchange=()=>mem.set('away',$('faway').checked?'1':'');$('bprep').onclick=prepare;
+$('bprep').onclick=prepare;
 $('copy').onclick=()=>copy(invite());
 for(let i=0;i<60;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',rnd(700));c.setAttribute('cy',rnd(560));c.setAttribute('r',1+rnd(3));$('stars').append(c)}
 $('enter').onsubmit=async e=>{
  e.preventDefault();if(!crypto.subtle){$('homeerr').textContent='Ouvre cette page en https, ou dans Chrome ou Edge.';return}
  $('go').disabled=true;name=$('fname').value.trim();const code=$('fcode').value.trim();mem.set('name',name);mem.set('code',code);
- await derive(code);away=$('faway').checked;mem.set('away',away?'1':'');try{S=JSON.parse(mem.get(`S:${topic}:${me}`)||'{}')||{}}catch{S={}}
+ await derive(code);away=false;try{S=JSON.parse(mem.get(`S:${topic}:${me}`)||'{}')||{}}catch{S={}}
  ready=true;set('away.'+me,away);set('cam.'+me,false);$('home').hidden=true;$('app').hidden=false;ding();tab='soiree';connect();renderLog();renderAsks();renderGame();paint();
  if(!log.length)info('Choisis ton niveau dans Réglages. Chaque demande peut être refusée, et Pause ramène tout au doux.');
 };
