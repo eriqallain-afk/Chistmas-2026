@@ -8,4 +8,4 @@ Une page pour passer la soirée de Noël à deux, à distance : visio, messages,
 
 Mise en ligne : Settings → Pages → Deploy from a branch → choisir la branche, dossier `/ (root)`.
 
-`heic.js` : lecture des photos iPhone, bibliothèque [heic-to](https://github.com/hoppergee/heic-to) 1.6.7 (LGPL-3.0), non modifiée. Ne dépose jamais de photos personnelles ici : le dépôt est public.
+`heic.js` : lecture des photos iPhone, bibliothèque [heic-to](https://github.com/hoppergee/heic-to) 1.6.7 (LGPL-3.0), non modifiée. Ne dépose jamais de photos ni de captures personnelles ici : le dépôt est public.
