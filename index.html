@@ -144,6 +144,10 @@ dialog .muted{color:#55575f}
 }
 @media(prefers-reduced-motion:reduce){.fly,.say{animation:say 2.5s forwards}.shake div,.lit .bulb,.twk{animation:none}.wheel svg{transition:none}}
 
+/* voix */
+.txt span{transition:color .25s,opacity .25s}.parle .txt span{opacity:.38}.parle .txt span.lu{opacity:1}
+.ecoute{min-height:36px;padding:4px 12px;margin-top:6px;font-size:14px;display:block;background:#101013;color:#fff}.msg:not(.mine) .ecoute{background:var(--silver);color:#101013}
+#bvoix.rec,.rec{background:#fff!important;color:#101013!important;border-color:#101013!important;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 7px #ffffff40}}
 /* souvenirs */
 .dia{position:relative;aspect-ratio:3/2;max-height:68vh;width:100%;background:#000;border-radius:18px;overflow:hidden;border:1px solid #ffffff3d;box-shadow:0 0 44px #dfe6ff2e}
 .dia img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.dia .flou{object-fit:cover;filter:blur(26px) brightness(.45);transform:scale(1.15)}
@@ -256,7 +260,7 @@ dialog{box-shadow:0 0 60px #dfe6ff40}dialog input{background:#fff}
   <div id="zik" hidden><select id="zsel" aria-label="Playlist"></select><div class="row"><button class="main grow" id="zgo">3, 2, 1… lecture</button><button id="zadd">Ajouter</button></div><div id="zbox"></div></div>
   <div id="log" aria-live="polite"></div>
   <div id="asks" hidden></div>
-  <form id="fmsg" class="row" style="flex-wrap:nowrap"><input id="imsg" placeholder="Écris un mot doux…" maxlength="800" autocomplete="off" aria-label="Message"><button class="main">Envoyer</button></form>
+  <form id="fmsg" class="row" style="flex-wrap:nowrap"><input id="imsg" placeholder="Écris un mot doux…" maxlength="800" autocomplete="off" aria-label="Message"><button type="button" id="bvoix" aria-label="Enregistrer ce message avec ma voix">Voix</button><button class="main">Envoyer</button></form>
  </aside>
  <nav id="nav"><button data-t="jeux" class="on">Soirée</button><button data-t="chat">Messages et demandes</button></nav>
 </div>
@@ -361,7 +365,7 @@ async function send(type,data,{light,direct:only}={}){
 const seen=new Set,parts=new Map;
 async function receive(s,via){
  const m=/^([a-z0-9]+)\.(\d+)\.(\d+)\.(.+)$/s.exec(s);if(!m)return;const[,id,k,n,d]=m;if(seen.has(id))return;
- let full=d;if(+n>1){if(+n>400)return;const p=parts.get(id)||[];p[+k]=d;parts.set(id,p);if(p.filter(x=>x!=null).length<+n)return;parts.delete(id);full=p.join('')}
+ let full=d;if(+n>1){if(+n>1200)return;const p=parts.get(id)||[];p[+k]=d;parts.set(id,p);if(p.filter(x=>x!=null).length<+n)return;parts.delete(id);full=p.join('')}
  seen.add(id);if(seen.size>4000)seen.delete(seen.values().next().value);
  let o;try{const u=unb64(full);o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))))}catch{return}
  if(o.f===me){if(o.b<boot&&ready){store.set('id',uid());ready=false;location.reload()}else if(o.b>boot&&o.t==='hello')hello();return} // deux onglets du même navigateur : celui-ci devient l’autre personne
@@ -431,13 +435,14 @@ function push(){ // chacun a ses boîtes (paires ou impaires) pour ne jamais éc
  if(!peer)return;const o=me<peer.id?0:1;
  for(const g of prep.gifts)if(!g.sent){const free=[0,1,2,3,4,5].map(i=>i*2+o).filter(i=>!get('hid.'+i)&&!get('open.'+i));if(!free.length)break;g.sent=true;set('hid.'+pick(free),{text:g.x,by:me,from:name})}
  if((get('let.'+me)||'')!==prep.letter)set('let.'+me,prep.letter);
+ if((get('letv.'+me)?.id||'')!==(prep.voice?.id||''))set('letv.'+me,prep.voice||null);
  mem.set('prep',JSON.stringify(prep));
 }
 function wipeAll(){S={};todo();strokes=[];word=null;log=[];store.set('log','[]');renderLog();for(const g of prep.gifts)g.sent=false;for(const q of prep.quiz)q.done=false}
 function restart(){const l=get('lvl.'+me),pl=own(),pc=get('plc');wipeAll();S.ep={v:Date.now(),n:1,by:me};keep();send('sync',{S,log:[]});set('lvl.'+me,l??0);set('cam.'+me,cam);set('away.'+me,away);if(pl.length)set('pl',pl);if(pc)set('plc',pc);push();pubPhotos();tab='soiree';renderGame();toast('Soirée remise à zéro. Tes surprises sont de nouveau cachées.')}
 /* ───────── Nos souvenirs : les photos restent sur vos appareils et passent seulement par le lien direct chiffré ───────── */
 const MAXP=120,MAXF=400;let photos=new Map,importing='';                     // id → {id,blob,th,t,mine,off,src,hash,net,url}
-const idb=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open('nd-photos',1);o.onupgradeneeded=()=>o.result.createObjectStore('p',{keyPath:'id'});o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>{o.result.close();ok(q?.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}});
+const idb=(m,f,db='nd-photos')=>new Promise((ok,no)=>{const o=indexedDB.open(db,1);o.onupgradeneeded=()=>o.result.createObjectStore('p',{keyPath:'id'});o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>{o.result.close();ok(q?.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}});
 let full=false;const keepPhoto=async p=>{const{url,tu,...x}=p;photos.set(p.id,{...x,url:url||URL.createObjectURL(p.blob),tu:tu||(p.th?URL.createObjectURL(p.th):'')});await idb('readwrite',st=>st.put(x)).catch(()=>{if(!full){full=true;toast('Mémoire du navigateur pleine : garde cette page ouverte pour ne pas perdre les photos.')}})};
 const loadPhotos=idb('readonly',st=>st.getAll()).then(l=>{for(const p of l||[])photos.set(p.id,{...p,url:URL.createObjectURL(p.blob),tu:p.th?URL.createObjectURL(p.th):''})}).catch(()=>{});
 const allMine=()=>[...photos.values()].filter(p=>p.mine).sort((a,b)=>a.t-b.t),minePh=()=>allMine().filter(p=>!p.off).map(p=>({id:p.id,t:p.t}));
@@ -512,12 +517,46 @@ function show1(l){
 /* sans redessiner tout le panneau : le lecteur et le plein écran ne sautent pas */
 const swapBoard=k=>{const b=$('board'),d=$('dia');if(d&&k.includes(d)){for(const c of[...b.childNodes])if(c!==d)c.remove();const i=k.indexOf(d);d.before(...k.slice(0,i));d.after(...k.slice(i+1))}else b.replaceChildren(...k)};
 
+/* ───────── La voix : on lit son message en l’écrivant, l’autre le lit au son de cette voix ───────── */
+const voices=new Map,isV=x=>typeof x==='string'&&/^[a-z0-9]{6,40}$/.test(x);let rec=null;            // id → blob
+const keepVoice=(id,blob)=>{voices.set(id,blob);return idb('readwrite',st=>st.put({id,blob}),'nd-voix').catch(()=>{})};
+const loadVoices=idb('readonly',st=>st.getAll(),'nd-voix').then(l=>{for(const v of l||[])voices.set(v.id,v.blob)}).catch(()=>{});
+async function toWav(blob){ // WAV mono 16 kHz : se lit sur tous les appareils, iPhone compris
+ ac??=new AudioContext();const b=await ac.decodeAudioData(await blob.arrayBuffer()),n=Math.max(1,Math.ceil(b.duration*16000)),o=new OfflineAudioContext(1,n,16000),q=o.createBufferSource();q.buffer=b;q.connect(o.destination);q.start();
+ const f=(await o.startRendering()).getChannelData(0);let pk=.01;for(const x of f)pk=Math.max(pk,Math.abs(x));const g=Math.min(6,.92/pk),d=new DataView(new ArrayBuffer(44+n*2)),w=(i,t)=>[...t].forEach((c,j)=>d.setUint8(i+j,c.charCodeAt(0)));
+ w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,16000,true);d.setUint32(28,32000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,f[i]*g))*32767,true);return{blob:new Blob([d],{type:'audio/wav'}),d:b.duration};
+}
+async function record(btn,max,done){ // premier appui : on parle ; deuxième appui : c’est fini
+ if(rec){rec.stop();return}if(!navigator.mediaDevices||!window.MediaRecorder)return toast('Cet appareil ne permet pas d’enregistrer la voix ici.');
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch{return toast('Accès au micro refusé : autorise-le dans ton navigateur.')}
+ vox.pause();const live=stream?.getAudioTracks()[0],was=live?.enabled;if(live)live.enabled=false; // l’autre n’entend pas la lecture d’avance
+ const old=btn.textContent,ch=[],m=rec=new MediaRecorder(st),t0=Date.now(),tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);btn.textContent=`Arrêter ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(s>=max)m.state==='recording'&&m.stop()},250);
+ btn.classList.add('rec');btn.textContent='Arrêter 0:00';m.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ m.onstop=async()=>{clearInterval(tick);rec=null;st.getTracks().forEach(t=>t.stop());if(live)live.enabled=was;btn.classList.remove('rec');btn.textContent=old;try{const w=await toWav(new Blob(ch,{type:m.mimeType}));if(w.d<.5)return toast('Trop court : appuie, lis ton texte, puis appuie de nouveau.');await done(w)}catch{toast('L’enregistrement n’a pas fonctionné. Réessaie.')}};
+ m.start(500);
+}
+const de=n=>/^[aeiouyhàâéèêîôû]/i.test(n)?'d’'+n:'de '+n;
+const vox=new Audio;let voxId=null,voxUrl='';
+const words=t=>String(t).split(/(\s+)/).filter(Boolean).map(w=>h('span',{},w));
+function follow(){for(const e of document.querySelectorAll('[data-v]')){const on=e.dataset.v===voxId&&!vox.paused;e.classList.toggle('parle',on);if(on){const l=e.querySelectorAll('.txt span'),k=vox.duration?vox.currentTime/vox.duration*l.length:0;l.forEach((x,i)=>x.classList.toggle('lu',i<=k))}const b=e.querySelector('.ecoute');if(b)b.textContent=on?'Arrêter':voices.has(e.dataset.v)?b.dataset.n:'La voix arrive…'}}
+for(const e of['play','pause','ended','timeupdate'])vox.addEventListener(e,follow);
+function speak(id){if(voxId===id&&!vox.paused){vox.pause();return}const b=voices.get(id);if(!b)return toast('La voix n’est pas encore arrivée. Elle passe par le lien direct.');if(voxUrl)URL.revokeObjectURL(voxUrl);voxId=id;vox.src=voxUrl=URL.createObjectURL(b);vox.play().catch(()=>toast('Touche « Écouter » pour entendre la voix.'))}
+const listen=(id,n)=>h('button',{type:'button',class:'ecoute','data-n':n,onclick:()=>speak(id)},voices.has(id)?n:'La voix arrive…');
+let wv=null,wvT=0,auto=null;const needV=()=>[...log.filter(m=>m.by&&m.by!==me&&m.v).map(m=>m.v),get('letv.'+peer.id)?.id].find(x=>isV(x)&&!voices.has(x));
+function pullV(){if(dc?.readyState!=='open'||!peer)return;const x=isV(auto)&&!voices.has(auto)?auto:needV();if(!x||(wv===x&&Date.now()-wvT<15000))return;wv=x;wvT=Date.now();send('wantv',x,{direct:true})}
+setInterval(()=>{if(ready)pullV()},3000);
+async function giveV(id){if(!isV(id)||!voices.has(id)||!(prep.voice?.id===id||log.some(m=>m.by===me&&m.v===id)))return;send('voix',{id,x:b64(new Uint8Array(await voices.get(id).arrayBuffer()))},{direct:true})}
+async function takeV(d){if(!d||!isV(d.id)||voices.has(d.id)||d.id!==wv||String(d.x).length>9e6)return;await keepVoice(d.id,new Blob([unb64(d.x)],{type:'audio/wav'}));wv=null;follow();if(auto===d.id){auto=null;if(vox.paused&&!rec)speak(d.id)}pullV()}
+$('bvoix').onclick=()=>{if(!rec&&!$('asks').hidden)side(false);record($('bvoix'),90,async w=>{const x=$('imsg').value.trim();$('imsg').value='';const v=uid();await keepVoice(v,w.blob);const m={id:uid(),by:me,x,t:Date.now(),v};addMsg(m);send('chat',m);if(!here())toast('Gardé : ta voix partira à l’arrivée de l’autre.')})};
+
 function prepare(){
  const list=(a,f)=>a.map((x,i)=>h('div',{class:'item'},f(x),h('button',{type:'button','aria-label':'Retirer',onclick:()=>{keepLetter();a.splice(i,1);savePrep();prepare()}},'×')));
  const keepLetter=()=>{const l=$('plet');if(l){prep.letter=l.value.trim().slice(0,4000)}};
  const add=(ids,f)=>e=>{e.preventDefault();const v=ids.map(i=>$(i).value.trim());if(v.some(x=>!x))return toast('Il manque un champ.');keepLetter();f(v);savePrep();prepare()};
  show('Mes surprises',h('p',{class:'muted'},'Elles restent sur cet appareil et dans ce navigateur jusqu’à votre rencontre. Utilise le même pour la soirée.'),
   h('h3',{},'Ma lettre'),h('p',{class:'muted'},'Elle s’ouvrira au dernier chapitre, quand vous serez prêts tous les deux.'),h('textarea',{id:'plet',maxlength:4000,'aria-label':'Ma lettre',placeholder:'Mon amour, ce soir…',onchange:()=>{keepLetter();savePrep()}},prep.letter),
+  h('div',{class:'row'},h('button',{type:'button',class:'on',onclick:e=>{keepLetter();if(!prep.letter&&!rec)return toast('Écris d’abord ta lettre, puis lis-la à voix haute.');savePrep();record(e.currentTarget,180,async w=>{const id=uid();await keepVoice(id,w.blob);prep.voice={id,d:Math.round(w.d)};savePrep();if($('plet')){keepLetter();prepare()}toast('Ta voix accompagnera ta lettre')})}},prep.voice?'Refaire ma voix':'Lire ma lettre avec ma voix'),prep.voice&&h('button',{type:'button',onclick:()=>speak(prep.voice.id)},'Réécouter'),prep.voice&&h('button',{type:'button',onclick:()=>{keepLetter();vox.pause();delete prep.voice;savePrep();prepare()}},'Retirer ma voix')),
   h('h3',{},`Mes cadeaux (${prep.gifts.length} sur 6)`),...list(prep.gifts,g=>g.x),
   prep.gifts.length<6&&h('form',{class:'row',onsubmit:add(['pg'],([x])=>prep.gifts.push({x}))},h('input',{id:'pg',class:'grow',maxlength:200,'aria-label':'Cadeau',placeholder:'Bon pour…, un souvenir, un gage'}),h('button',{class:'on'},'Ajouter')),
   h('h3',{},'Me connais-tu ?'),...list(prep.quiz,q=>`${q.q} → ${q.a}`),
@@ -545,7 +584,7 @@ const on={
  count,
  want:id=>give(String(id)),photo:take,
  set(d){apply(String(d.k),d.e)},
- chat(m){addMsg(m);ding()},
+ chat(m){if(isV(m?.v))auto=m.v;addMsg(m);ding();pullV()},wantv:giveV,voix:takeV,
  react(d){react($('wp'),d)},
  rain(d){if(RAIN[d])rain(d)},
  ask(d){ding(990);navigator.vibrate?.(120);inbox.push(String(d).slice(0,200));nextAsk()},
@@ -598,9 +637,9 @@ $('bcam').onclick=()=>media('video');$('bmic').onclick=()=>media('audio');
 
 /* ───────── Messages, réactions, demandes ───────── */
 let log=[];try{log=JSON.parse(store.get('log')||'[]')}catch{}
-function addMsg(m){if(!m||log.some(x=>x.id===m.id))return;log.push({id:String(m.id),by:m.by,x:String(m.x).slice(0,800),t:+m.t||Date.now()});log.sort((a,b)=>a.t-b.t);log=log.slice(-200);store.set('log',JSON.stringify(log));renderLog()}
+function addMsg(m){if(!m||log.some(x=>x.id===m.id))return;log.push({id:String(m.id),by:m.by,x:String(m.x||'').slice(0,800),t:+m.t||Date.now(),...(isV(m.v)?{v:m.v}:{})});log.sort((a,b)=>a.t-b.t);log=log.slice(-200);store.set('log',JSON.stringify(log));renderLog()}
 const info=x=>{log.push({id:uid(),x,t:Date.now()});renderLog()};
-function renderLog(){$('log').replaceChildren(...log.map(m=>h('div',{class:'msg '+(!m.by?'info':m.by===me?'mine':'')},m.x)));$('log').scrollTop=1e9}
+function renderLog(){$('log').replaceChildren(...log.map(m=>h('div',{class:'msg '+(!m.by?'info':m.by===me?'mine':''),'data-v':m.v},m.v?[m.x&&h('div',{class:'txt'},words(m.x)),listen(m.v,m.by===me?'Réécouter':m.x?`Lire avec la voix ${de(nameOf(m.by))}`:`Écouter ${nameOf(m.by)}`)]:m.x)));follow();$('log').scrollTop=1e9}
 $('fmsg').onsubmit=e=>{e.preventDefault();const x=$('imsg').value.trim();if(!x)return;$('imsg').value='';if(!$('asks').hidden)return ask(x);const m={id:uid(),by:me,x,t:Date.now()};addMsg(m);send('chat',m)};
 function ask(x){if(!here()){later.push(x);info(`Demande gardée : « ${x} »`);return toast('Tu es seul·e pour l’instant. Ta demande partira dès l’arrivée de l’autre.')}send('ask',x);info(`Tu demandes : « ${x} »`);toast('Demande envoyée')}
 function renderAsks(){$('asks').replaceChildren(...ASKS.slice(0,level()+1).flatMap((l,i)=>[h('h3',{},LEVELS[i]),...l.map(x=>h('button',{onclick:()=>ask(x)},x))]))}
@@ -622,7 +661,7 @@ $('bset').onclick=()=>{
   h('div',{class:'row'},LEVELS.map((l,i)=>h('button',{class:(get('lvl.'+me)??0)===i?'on':'',onclick:()=>{set('lvl.'+me,i);f()}},l))),
   h('p',{class:'muted'},`Niveau en cours à deux : ${LEVELS[level()]}`),h('p',{class:'muted',id:'diag'},`Connexion : ${links.filter(l=>l.up).length+(ntfyUp?1:0)} relais sur 4 joints · ${here()?peer.name+' est là':'l’autre n’est pas là'} · lien direct : ${dc?.readyState==='open'?'oui':'non'}`),
   h('button',{onclick:prepare},'Mes surprises'),h('button',{onclick:()=>copy(invite())},'Copier l’invitation'),h('button',{onclick:()=>show('Tout remettre à zéro ?',h('p',{},'Messages, cadeaux ouverts et parties seront effacés pour vous deux. Les surprises préparées seront cachées de nouveau.'),h('div',{class:'row'},h('button',{class:'on',onclick:()=>{$('dlg').close();restart()}},'Remettre à zéro'),h('button',{onclick:()=>$('dlg').close()},'Annuler')))},'Recommencer la soirée'),
-  h('button',{onclick:()=>{log=[];store.set('log','[]');renderLog();toast('Messages effacés sur cet appareil')}},'Effacer mes messages'),
+  h('button',{onclick:()=>{for(const m of log)if(m.v){voices.delete(m.v);idb('readwrite',st=>st.delete(m.v),'nd-voix').catch(()=>{})}log=[];store.set('log','[]');renderLog();toast('Messages effacés sur cet appareil')}},'Effacer mes messages'),
   h('button',{onclick:()=>$('dlg').close()},'Fermer'));f()};
 $('bteams').onclick=()=>{
  const u=get('teams'),i=h('input',{id:'tl',placeholder:'https://teams…',value:u||'','aria-label':'Lien de la réunion Teams'});
@@ -715,7 +754,7 @@ const ACTS=[
  ['Se retrouver','Est-ce que tu me connais ?','On se redécouvre : tes propres questions d’abord, puis les choix secrets.',()=>[h('div',{class:'two'},['souvenirs','connais','questions','q36','complete','pref','qui','blind','dessin'].map(launch))]],
  ['Les surprises','Sous le sapin','Des boîtes préparées par vous, et d’autres laissées par le hasard. Ouvrez-les à tour de rôle.',()=>[ns(GIFTS),h('div',{class:'two'},['cadeaux','bons'].map(launch))]],
  ['Plus près','Un peu plus près','La soirée avance, la bougie est allumée. Choisissez chacun votre niveau dans Réglages : c’est toujours le plus doux des deux qui compte.',()=>[ns(NEAR),lvlLine(),h('div',{class:'two'},['verite','des','strip','never','regard','roue','quatre','morpion'].map(launch))]],
- ['La lettre','Pour finir, une lettre','Quand vous serez prêts tous les deux, les lettres s’ouvriront ensemble. Lisez-les à voix haute.',()=>{if(both('lok')){const l=[[name,get('let.'+me)],[peer.name,get('let.'+peer.id)]].filter(x=>x[1]);return[...(l.length?l.map(([n,x])=>h('div',{},h('h3',{style:'margin-bottom:8px'},'De '+n),h('div',{class:'letter'},x))):[h('p',{},'Personne n’a écrit de lettre… alors dites-la de vive voix.')]),h('button',{onclick:music},'Douce nuit')]}
+ ['La lettre','Pour finir, une lettre','Quand vous serez prêts tous les deux, les lettres s’ouvriront ensemble. Lisez celle de l’autre au son de sa voix.',()=>{if(both('lok')){const l=[[name,get('let.'+me),get('letv.'+me)],[peer.name,get('let.'+peer.id),get('letv.'+peer.id)]].filter(x=>x[1]);return[...(l.length?l.map(([n,x,v])=>h('div',{'data-v':isV(v?.id)&&v.id},h('h3',{style:'margin-bottom:8px'},'La lettre '+de(n)),h('div',{class:'letter txt'},words(x)),isV(v?.id)&&listen(v.id,`Lire avec la voix ${de(n)}`))):[h('p',{},'Personne n’a écrit de lettre… alors dites-la de vive voix.')]),h('button',{onclick:music},'Douce nuit')]}
    return[ns(MAIL),h('div',{class:'row'},h('button',{class:'main',disabled:!!get('lok.'+me),onclick:()=>set('lok.'+me,true)},get('lok.'+me)?`On attend ${peer?.name||'l’autre'}…`:'Je suis prêt·e, on ouvre'),!get('lok.'+me)&&h('button',{onclick:prepare},prep.letter?'Relire ma lettre':'Écrire ma lettre'))]}]
 ];
 const DUR=['15 min','20 min','45 min','30 min','1 h et plus','20 min'];
@@ -863,7 +902,7 @@ function renderGame(){
  if(innerWidth<=1000){const o=$('tabs').querySelector('.on');$('tabs').scrollLeft=o.offsetLeft-$('tabs').offsetLeft-40}
  swapBoard([...GAMES[tab][1]().filter(Boolean),...(tab!=='soiree'&&here()?[h('button',{onclick:()=>{together(tab);toast(`${peer.name} te rejoint ici`)}},`Amener ${peer.name} à ce jeu`)]:[])]);
  for(const[i,v,f,p,dv]of keep){const e=$(i);if(e){if(v!==dv)e.value=v;if(f){e.focus();e.setSelectionRange(p,p)}}}
- paintFound('sres');
+ paintFound('sres');follow();
  const cv=$('cv');if(cv){redraw();let cur=null,t=0;const xy=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*900/r.width),Math.round((e.clientY-r.top)*600/r.height)]};
   const flush=()=>{if(cur?.length>3){const s=[color,...cur];strokes.push(s);send('seg',s);cur=cur.slice(-2)}};
   cv.onpointerdown=e=>{if(get('draw')?.by!==me||!word)return;cv.setPointerCapture(e.pointerId);const[x,y]=xy(e);cur=[x,y,x+1,y];line([color,...cur])};
@@ -886,7 +925,7 @@ $('enter').onsubmit=async e=>{
  e.preventDefault();if(!crypto.subtle){$('homeerr').textContent='Ouvre cette page en https, ou dans Chrome ou Edge.';return}
  $('go').disabled=true;name=$('fname').value.trim();const code=$('fcode').value.trim();mem.set('name',name);mem.set('code',code);
  await derive(code);away=false;try{S=JSON.parse(mem.get(`S:${topic}:${me}`)||'{}')||{}}catch{S={}}
- ready=true;loadPhotos.then(()=>{pubPhotos();renderGame()});todo();set('away.'+me,away);set('cam.'+me,false);$('home').hidden=true;$('app').hidden=false;ding();tab='soiree';connect();renderLog();renderAsks();renderGame();paint();
+ ready=true;loadVoices.then(renderLog);loadPhotos.then(()=>{pubPhotos();renderGame()});todo();set('away.'+me,away);set('cam.'+me,false);$('home').hidden=true;$('app').hidden=false;ding();tab='soiree';connect();renderLog();renderAsks();renderGame();paint();
  if(!log.length)info('Choisis ton niveau dans Réglages. Chaque demande peut être refusée, et Pause ramène tout au doux.');
 };
 addEventListener('beforeunload',e=>{if(ready&&here())e.preventDefault()});
