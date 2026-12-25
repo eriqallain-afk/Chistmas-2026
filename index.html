@@ -351,7 +351,7 @@ function changed(k){
  keep();const mine=S[k].by===me;
  if(k==='goto'&&get(k)&&GAMES[get(k).tab]){tab=get(k).tab;if(!mine&&!quiet)toast(`${peer?.name||''} t’emmène : ${GAMES[tab][0]}`)}
  if(k==='acte'){tab='soiree';$('game').scrollTop=0}
- if(k.startsWith('tree.')&&both('tree')&&!quiet){rain('Neige');if(!lists().length)music()}
+ if(k.startsWith('tree.')&&both('tree')&&!quiet){rain('Neige');if($('zik').hidden)music()}
  if(k.startsWith('lok.')&&both('lok')&&!quiet)rain('Pluie de cœurs');
  if(k.startsWith('away.'))paint();
  if(k==='pl'||k==='plc'){zik();if(!mine&&!quiet&&k==='plc'){const x=lists().find(y=>y.u===get('plc'));if(x)toast(`${peer?.name||''} met : ${x.n}`)}}
@@ -377,7 +377,7 @@ function push(){ // chacun a ses boîtes (paires ou impaires) pour ne jamais éc
  mem.set('prep',JSON.stringify(prep));
 }
 function wipeAll(){S={};strokes=[];word=null;log=[];store.set('log','[]');renderLog();for(const g of prep.gifts)g.sent=false;for(const q of prep.quiz)q.done=false}
-function restart(){const l=get('lvl.'+me),pl=lists(),pc=get('plc');wipeAll();S.ep={v:Date.now(),n:1,by:me};keep();send('sync',{S,log:[]});set('lvl.'+me,l??0);set('cam.'+me,cam);set('away.'+me,away);if(pl.length){set('pl',pl);set('plc',pc||pl[0].u)}push();tab='soiree';renderGame();toast('Soirée remise à zéro. Tes surprises sont de nouveau cachées.')}
+function restart(){const l=get('lvl.'+me),pl=own(),pc=get('plc');wipeAll();S.ep={v:Date.now(),n:1,by:me};keep();send('sync',{S,log:[]});set('lvl.'+me,l??0);set('cam.'+me,cam);set('away.'+me,away);if(pl.length)set('pl',pl);if(pc)set('plc',pc);push();tab='soiree';renderGame();toast('Soirée remise à zéro. Tes surprises sont de nouveau cachées.')}
 function prepare(){
  const list=(a,f)=>a.map((x,i)=>h('div',{class:'item'},f(x),h('button',{type:'button','aria-label':'Retirer',onclick:()=>{keepLetter();a.splice(i,1);savePrep();prepare()}},'×')));
  const keepLetter=()=>{const l=$('plet');if(l){prep.letter=l.value.trim().slice(0,4000)}};
@@ -494,22 +494,32 @@ function apple(u){ // lien de partage → lien du lecteur, ou null
   let n=m[3]||'';try{n=decodeURIComponent(n)}catch{}n=n.replace(/-/g,' ').trim();
   return{src:`https://embed.music.apple.com${y.pathname}${/^\d+$/.test(i||'')?'?i='+i:''}`,n:n?n[0].toUpperCase()+n.slice(1):'Ma playlist'}}catch{return null}
 }
-const lists=()=>(Array.isArray(get('pl'))?get('pl'):[]).filter(x=>x&&apple(x.u)).slice(0,20);
+const MUSIC=[ // toujours offertes ; vos propres listes s’ajoutent à la suite
+ ['Noël : les indispensables','no%C3%ABl-les-indispensables/pl.b0e04e25887741ea845e1d5c88397fd4'],
+ ['Noël à la québécoise','no%C3%ABl-%C3%A0-la-qu%C3%A9b%C3%A9coise/pl.a818e24faea14573a337f3b4ca339afe'],
+ ['Amour francophone','chansons-damour-fran%C3%A7aises-les-indispensables/pl.a27f46e2cac74496ba2ff19667fdc087'],
+ ['Chanson francophone classique','chanson-francophone-les-indispensables/pl.5918c8c0f647413e812156efff3f7386'],
+ ['Amour, années 50','50s-love-song-essentials/pl.e593c2e83bc7478f9022d257cbfcc322'],
+ ['Amour, années 60','chansons-damour-des-ann%C3%A9es-60-les-indispensables/pl.048e966cda9340fe9ce76efa890bf055'],
+ ['Amour, années 70','chansons-damour-des-ann%C3%A9es-70-les-indispensables/pl.bd88887b64114348ab9d278a23a8c57d']
+].map(([n,u])=>({n,u:'https://embed.music.apple.com/ca/playlist/'+u}));
+const own=()=>(Array.isArray(get('pl'))?get('pl'):[]).filter(x=>x&&apple(x.u)&&!MUSIC.some(m=>m.u===x.u)).slice(0,20);
+const lists=()=>[...MUSIC,...own()];
 function zik(){
  const l=lists(),c=l.find(x=>x.u===get('plc'))||l[0];$('zsel').replaceChildren(...l.map(x=>h('option',{value:x.u,selected:x===c},String(x.n).slice(0,60))));$('zsel').hidden=$('zgo').hidden=!l.length;
- const src=c&&apple(c.u).src,f=$('zbox').querySelector('iframe');
+ let src=c&&apple(c.u).src;if(src)src+=(src.includes('?')?'&':'?')+'l=fr-CA';const f=$('zbox').querySelector('iframe');
  if(!c)$('zbox').replaceChildren(h('p',{class:'muted'},'Aucune playlist pour l’instant.'));
  else if(f?.getAttribute('src')!==src)$('zbox').replaceChildren(h('iframe',{src,title:'Lecteur Apple Music',allow:'autoplay *; encrypted-media *; fullscreen *; clipboard-write',referrerpolicy:'strict-origin-when-cross-origin',sandbox:'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation'}));
 }
 function addList(){
- show('Mes playlists Apple Music',...lists().map(x=>h('div',{class:'item'},x.n,h('button',{'aria-label':'Retirer '+x.n,onclick:()=>{set('pl',lists().filter(y=>y.u!==x.u));addList()}},'×'))),
+ show('Mes playlists Apple Music',...own().map(x=>h('div',{class:'item'},x.n,h('button',{'aria-label':'Retirer '+x.n,onclick:()=>{set('pl',own().filter(y=>y.u!==x.u));addList()}},'×'))),
   h('form',{class:'row',onsubmit:e=>{e.preventDefault();const u=$('zu').value.trim(),a=apple(u);if(!a)return toast(/library/.test(u)?'Ce lien est privé. Dans Musique : Partager la playlist, puis Copier le lien.':'Colle un lien music.apple.com de playlist, d’album ou de chanson.');
-   const n=$('zn').value.trim()||a.n,l=lists().filter(x=>x.u!==a.src);if(l.length>=20)return toast('Vingt listes au maximum.');set('pl',[...l,{u:a.src,n}]);if(!l.length)set('plc',a.src);toast('Playlist ajoutée');addList()}},
+   const n=$('zn').value.trim()||a.n,l=own().filter(x=>x.u!==a.src);if(l.length>=20)return toast('Vingt listes au maximum.');set('pl',[...l,{u:a.src,n}]);if(!get('plc'))set('plc',a.src);toast('Playlist ajoutée');addList()}},
    h('input',{id:'zu',placeholder:'https://music.apple.com/…','aria-label':'Lien de la playlist',autocomplete:'off'}),h('input',{id:'zn',class:'grow',maxlength:60,placeholder:'Nom (facultatif) : Pour danser','aria-label':'Nom de la playlist',autocomplete:'off'}),h('button',{class:'on'},'Ajouter')),
   h('p',{class:'muted'},'Dans l’app Musique : ouvre la playlist, touche … puis Partager, et copie le lien. Pour entendre les chansons au complet, chacun se connecte à son abonnement Apple Music dans le lecteur ; sinon, ce sont des extraits.'),
   h('button',{onclick:()=>$('dlg').close()},'Fermer'));
 }
-$('bzik').onclick=()=>{const small=innerWidth<=1000&&$('app').dataset.t!=='chat';if(small)$('nav').querySelector('[data-t=chat]').click();$('zik').hidden=small?false:!$('zik').hidden;$('bzik').classList.toggle('on',!$('zik').hidden);zik();if(!$('zik').hidden&&!lists().length)addList()};
+$('bzik').onclick=()=>{const small=innerWidth<=1000&&$('app').dataset.t!=='chat';if(small)$('nav').querySelector('[data-t=chat]').click();$('zik').hidden=small?false:!$('zik').hidden;$('bzik').classList.toggle('on',!$('zik').hidden);zik()};
 $('zadd').onclick=addList;$('zsel').onchange=()=>set('plc',$('zsel').value);
 $('zgo').onclick=()=>{send('count','m');count('m')};
 $('bfull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if($('wp').requestFullscreen)$('wp').requestFullscreen().catch(()=>{});else $('vp').webkitEnterFullscreen?.()};document.addEventListener('fullscreenchange',()=>$('bfull').textContent=document.fullscreenElement?'Réduire':'Agrandir');
